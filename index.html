@@ -1,0 +1,2855 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ElectroLab Studio — Nền Tảng Lý Thuyết & Mô Phỏng Mạch Điện Vật Lý</title>
+  <!-- KaTeX for crisp scientific formulas -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+  <style>
+    :root {
+      --bg-deep: #060b14;
+      --bg-surface: #0f172a;
+      --bg-card: #162033;
+      --bg-card-hover: #1e293b;
+      --border: #26354d;
+      --border-glow: rgba(56, 189, 248, 0.45);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --electron: #22d3ee;
+      --current: #f59e0b;
+      --field-e: #f43f5e;
+      --field-b: #a855f7;
+      --success: #10b981;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-deep);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Screen Management */
+    .screen {
+      display: none;
+      min-height: 100vh;
+      width: 100%;
+    }
+    .screen.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ================= 1. SCIENTIFIC LANDING PAGE ================= */
+    #landingScreen {
+      position: relative;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 32px 20px;
+      background:
+        radial-gradient(circle at 20% 25%, rgba(56, 189, 248, 0.14), transparent 40%),
+        radial-gradient(circle at 80% 75%, rgba(168, 85, 247, 0.14), transparent 40%),
+        var(--bg-deep);
+      overflow: hidden;
+    }
+
+    #heroBgCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0.55;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 820px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .sci-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+
+    .hero-title {
+      font-size: clamp(2.2rem, 5vw, 3.6rem);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #ffffff 0%, #93c5fd 50%, #c084fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-sub {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      max-width: 660px;
+      line-height: 1.65;
+    }
+
+    .hero-equations {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin: 6px 0;
+    }
+
+    .eq-pill {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      color: #cbd5e1;
+      backdrop-filter: blur(8px);
+    }
+
+    .btn-start {
+      margin-top: 10px;
+      padding: 16px 42px;
+      font-size: 17px;
+      font-weight: 700;
+      color: #060b14;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 0 30px rgba(56, 189, 248, 0.4);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-start:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 0 42px rgba(56, 189, 248, 0.65);
+    }
+
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      width: 100%;
+      margin-top: 24px;
+    }
+
+    .hm-card {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      backdrop-filter: blur(8px);
+    }
+
+    .hm-card strong {
+      display: block;
+      color: var(--accent);
+      font-size: 15px;
+      margin-bottom: 4px;
+    }
+
+    .hm-card span {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* ================= TOP NAVIGATION BAR ================= */
+    .topbar {
+      height: 56px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .brand-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      color: var(--text-main);
+    }
+
+    .brand-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent), var(--field-b));
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      color: #060b14;
+    }
+
+    .nav-pills {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-nav {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .btn-nav:hover, .btn-nav.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+    }
+
+    /* ================= 2. HUB SCREEN (2 CHỨC NĂNG) ================= */
+    #hubScreen {
+      background: radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.08), transparent 50%), var(--bg-deep);
+    }
+
+    .hub-container {
+      max-width: 1040px;
+      margin: auto;
+      padding: 40px 20px;
+      width: 100%;
+    }
+
+    .hub-header {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .hub-header h2 {
+      font-size: 28px;
+      margin-bottom: 8px;
+    }
+
+    .hub-header p {
+      color: var(--text-muted);
+      font-size: 15px;
+    }
+
+    .hub-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 24px;
+    }
+
+    .mode-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .mode-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45), 0 0 25px rgba(56, 189, 248, 0.15);
+    }
+
+    .mode-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .mode-card h3 {
+      font-size: 21px;
+    }
+
+    .mode-card p {
+      color: var(--text-muted);
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    .mode-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: auto;
+    }
+
+    .tag {
+      font-size: 11.5px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--bg-card);
+      color: #cbd5e1;
+      border: 1px solid var(--border);
+    }
+
+    /* ================= 3. THEORY MODULE (CHỨC NĂNG 1) ================= */
+    .theory-wrapper {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 20px 60px;
+      width: 100%;
+    }
+
+    .comp-selector-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .comp-topic-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      cursor: pointer;
+      transition: 0.18s;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .comp-topic-card:hover, .comp-topic-card.active {
+      border-color: var(--accent);
+      background: var(--bg-card);
+    }
+
+    .comp-topic-card .status-pill {
+      align-self: flex-start;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .status-ready {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .status-empty {
+      background: rgba(148, 163, 184, 0.12);
+      color: #94a3b8;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    /* Tier Tabs inside Resistor Theory */
+    .tier-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 22px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+    }
+
+    .tier-btn {
+      padding: 10px 16px;
+      border-radius: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .tier-btn:hover {
+      color: var(--text-main);
+      border-color: var(--accent);
+    }
+
+    .tier-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(129, 140, 248, 0.2));
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .theory-content-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      line-height: 1.75;
+    }
+
+    .theory-content-box h3 {
+      font-size: 22px;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .theory-content-box h4 {
+      font-size: 17px;
+      color: #e2e8f0;
+      margin-top: 22px;
+      margin-bottom: 10px;
+      border-left: 3px solid var(--accent);
+      padding-left: 10px;
+    }
+
+    .theory-content-box p {
+      color: #cbd5e1;
+      margin-bottom: 12px;
+      font-size: 14.5px;
+    }
+
+    .theory-content-box ul {
+      margin-left: 20px;
+      margin-bottom: 14px;
+      color: #cbd5e1;
+      font-size: 14.5px;
+    }
+
+    .theory-content-box li {
+      margin-bottom: 6px;
+    }
+
+    .formula-block {
+      background: #090f1d;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--field-b);
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin: 12px 0;
+      font-size: 14.5px;
+      overflow-x: auto;
+    }
+
+    .sci-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0;
+      font-size: 13.5px;
+    }
+
+    .sci-table th, .sci-table td {
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      text-align: left;
+    }
+
+    .sci-table th {
+      background: var(--bg-card);
+      color: var(--accent);
+    }
+
+    /* Dropzone for empty chapters */
+    .dropzone-box {
+      border: 2px dashed var(--border);
+      border-radius: 16px;
+      padding: 40px 24px;
+      text-align: center;
+      background: rgba(15, 23, 42, 0.5);
+      transition: 0.2s;
+    }
+
+    .dropzone-box.dragover {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    /* ================= 4. SIMULATION LAB (CHỨC NĂNG 2) ================= */
+    #labScreen {
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .lab-layout {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 265px 1fr 330px;
+      overflow: hidden;
+    }
+
+    .lab-sidebar-left, .lab-sidebar-right {
+      background: var(--bg-surface);
+      padding: 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .lab-sidebar-left, .lab-sidebar-right {
+      background: var(--bg-surface);
+      padding: 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .lab-sidebar-left {
+      border-right: 1px solid var(--border);
+    }
+
+    .lab-sidebar-right {
+      border-left: 1px solid var(--border);
+    }
+
+    .panel-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .panel-title {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .level-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      margin-bottom: 6px;
+      transition: 0.15s;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .level-btn:hover, .level-btn.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.14);
+      color: #ffffff;
+    }
+
+    .perm-select {
+      width: 100%;
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-top: 6px;
+    }
+
+    /* Center Viewport */
+    .lab-center {
+      display: flex;
+      flex-direction: column;
+      background: #070c17;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .lab-top-controls {
+      background: rgba(15, 23, 42, 0.92);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 10;
+    }
+
+    .toggle-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .chip-toggle {
+      padding: 5px 11px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .chip-toggle.on-ac {
+      background: rgba(244, 63, 94, 0.18);
+      border-color: #f43f5e;
+      color: #fda4af;
+    }
+
+    .chip-toggle.on-dc {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: #10b981;
+      color: #6ee7b7;
+    }
+
+    .chip-toggle.on-e {
+      background: rgba(34, 211, 238, 0.18);
+      border-color: var(--electron);
+      color: #a5f3fc;
+    }
+
+    .chip-toggle.on-i {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: var(--current);
+      color: #fde68a;
+    }
+
+    .chip-toggle.on-em {
+      background: rgba(168, 85, 247, 0.22);
+      border-color: var(--field-b);
+      color: #e9d5ff;
+    }
+
+    .canvas-stage {
+      flex: 1;
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    #simCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Corner Drift Velocity HUD */
+    .drift-hud {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      background: rgba(10, 16, 29, 0.92);
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      border-radius: 10px;
+      padding: 9px 13px;
+      backdrop-filter: blur(8px);
+      pointer-events: none;
+      min-width: 245px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    }
+
+    .drift-hud-title {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--electron);
+      font-weight: 700;
+      margin-bottom: 3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .drift-val-main {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .drift-sub {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      font-family: monospace;
+    }
+
+    /* Oscilloscope Mini inside bottom-right of canvas */
+    .scope-hud {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      width: 270px;
+      height: 118px;
+      background: rgba(10, 16, 29, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px;
+      backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      pointer-events: none;
+    }
+
+    /* Digital Multimeter (Voltmeter) Panel */
+    .dmm-card {
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      border: 2px solid #eab308;
+      border-radius: 12px;
+      padding: 10px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .dmm-lcd {
+      background: #9ea792;
+      color: #111827;
+      border: 2px inset #475569;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-family: 'Courier New', Courier, monospace;
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 8px;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.25);
+    }
+
+    .dmm-lcd-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 700;
+      opacity: 0.85;
+    }
+
+    .dmm-lcd-main {
+      font-size: 24px;
+      font-weight: 900;
+      text-align: right;
+      letter-spacing: 1px;
+      margin: 2px 0;
+    }
+
+    .dmm-lcd-sub {
+      font-size: 10px;
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+    }
+
+    .dmm-controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .dmm-btn {
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 6px;
+      border: 1px solid #475569;
+      background: #334155;
+      color: #f8fafc;
+      cursor: pointer;
+    }
+
+    .dmm-btn.active {
+      background: #eab308;
+      color: #0f172a;
+      border-color: #fde047;
+    }
+
+    .time-step-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      margin-top: 7px;
+    }
+
+    .btn-step {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 4px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .btn-step:hover {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--accent);
+    }
+
+    .btn-switch-k {
+      padding: 5px 12px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.15s;
+      border: 1px solid;
+    }
+
+    .btn-switch-k.closed {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: #10b981;
+      color: #6ee7b7;
+    }
+
+    .btn-switch-k.open {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: #ef4444;
+      color: #fca5a5;
+    }
+
+    .drift-hud-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--electron);
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .drift-val-main {
+      font-size: 16px;
+      font-weight: 800;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .drift-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 3px;
+      font-family: monospace;
+    }
+
+    /* Oscilloscope Mini inside bottom-right of canvas */
+    .scope-hud {
+      position: absolute;
+      bottom: 14px;
+      right: 14px;
+      width: 290px;
+      height: 125px;
+      background: rgba(10, 16, 29, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px;
+      backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .scope-hud-head {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      padding: 0 4px 4px;
+    }
+
+    #miniScope {
+      flex: 1;
+      width: 100%;
+      border-radius: 6px;
+      background: #050911;
+    }
+
+    /* Sliders */
+    .slider-item {
+      margin-bottom: 11px;
+    }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+    }
+
+    .slider-label span.val {
+      color: var(--accent);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .meter-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .meter-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      padding: 8px;
+      border-radius: 8px;
+    }
+
+    .meter-box small {
+      display: block;
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .meter-box strong {
+      font-size: 13.5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    @media (max-width: 1024px) {
+      .lab-layout {
+        grid-template-columns: 1fr;
+        overflow-y: auto;
+      }
+      #labScreen {
+        height: auto;
+        overflow: auto;
+      }
+      .canvas-stage {
+        height: 440px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ==================== 1. TRANG BÊN NGOÀI KHOA HỌC ==================== -->
+<section id="landingScreen" class="screen active">
+  <canvas id="heroBgCanvas"></canvas>
+  <div class="hero-content">
+    <div class="sci-badge">⚛ Phòng Thí Nghiệm Vật Lý Điện Tử & Điện Từ Trường</div>
+    <h1 class="hero-title">ElectroLab Studio</h1>
+    <p class="hero-sub">
+      Hệ thống học tập tích hợp giữa <strong>Giáo trình Linh kiện Điện tử 4 phân tầng</strong> và
+      <strong>Mô phỏng Vật lý Mạch điện Thời gian thực</strong> — trực quan hóa chuyển động trôi của electron tự do,
+      chiều dòng điện quy ước và tương tác điện từ trường.
+    </p>
+
+    <div class="hero-equations">
+      <div class="eq-pill">Định luật Ohm vi mô: $\vec{J} = \sigma \vec{E} = -n e \vec{v}_d$</div>
+      <div class="eq-pill">Suất điện động cảm ứng: $u_L = L \frac{di}{dt}$</div>
+      <div class="eq-pill">Dòng dịch chuyển: $i_C = C \frac{du}{dt}$</div>
+    </div>
+
+    <button class="btn-start" onclick="goScreen('hubScreen')">
+      <span>Bắt đầu</span>
+      <span>→</span>
+    </button>
+
+    <div class="hero-metrics">
+      <div class="hm-card">
+        <strong>4 Tầng Năng Lực</strong>
+        <span>Từ vật lý cơ bản, mô hình Drude đến WCA & phân tích ký sinh RF</span>
+      </div>
+      <div class="hm-card">
+        <strong>Phân Tách $e^-$ & $I$</strong>
+        <span>Quan sát độc lập hạt electron trôi ngược chiều dòng điện quy ước</span>
+      </div>
+      <div class="hm-card">
+        <strong>Hoán Vị Tổ Hợp Mạch</strong>
+        <span>Tự động tổ hợp 1, 2, 3 linh kiện ở cả hai chế độ nguồn DC & AC</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 2. TRANG CHỌN 2 CHỨC NĂNG ==================== -->
+<section id="hubScreen" class="screen">
+  <header class="topbar">
+    <div class="brand-link" onclick="goScreen('landingScreen')">
+      <div class="brand-dot">⚡</div>
+      <span>ElectroLab Studio</span>
+    </div>
+    <div class="nav-pills">
+      <button class="btn-nav" onclick="goScreen('landingScreen')">← Trang chủ</button>
+    </div>
+  </header>
+
+  <div class="hub-container">
+    <div class="hub-header">
+      <h2>Chọn Không Gian Làm Việc</h2>
+      <p>Kết hợp nền tảng lý thuyết chuyên sâu với phòng thí nghiệm trực quan hóa hạt tải điện</p>
+    </div>
+
+    <div class="hub-grid">
+      <!-- Chức năng 1 -->
+      <div class="mode-card" onclick="goScreen('theoryScreen')">
+        <div class="mode-icon">📘</div>
+        <h3>Chức năng 1: Đọc Hiểu Lý Thuyết</h3>
+        <p>
+          Hệ thống giáo trình linh kiện điện tử phân theo từng chương và 4 cấp độ năng lực
+          (Cơ bản → Nâng cao 1 → Nâng cao 2 → Chuyên gia). Hỗ trợ nạp tài liệu mới tự động sắp xếp cho các chương mở rộng.
+        </p>
+        <div class="mode-tags">
+          <span class="tag">Chương 1: Resistor (Đầy đủ)</span>
+          <span class="tag">Inductor / Capacitor (Sẵn sàng nạp file)</span>
+        </div>
+      </div>
+
+      <!-- Chức năng 2 -->
+      <div class="mode-card" onclick="goScreen('labScreen')">
+        <div class="mode-icon">🔬</div>
+        <h3>Chức năng 2: Thí Nghiệm Mô Phỏng Mạch Điện</h3>
+        <p>
+          Mô phỏng vật lý theo lộ trình tăng dần độ khó: Mạch đơn linh kiện, Mạch hoán vị 2 linh kiện,
+          Mạch tổng hợp 3 linh kiện và Mạch cộng hưởng nâng cao. Tùy chỉnh thanh trượt thời gian, DC/AC,
+          hiển thị electron, vận tốc trôi $v_d$ và điện từ trường.
+        </p>
+        <div class="mode-tags">
+          <span class="tag">Nguồn DC & AC</span>
+          <span class="tag">Vận tốc trôi $v_d$</span>
+          <span class="tag">Điện từ trường E & B</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 3. CHỨC NĂNG 1: ĐỌC HIỂU LÝ THUYẾT ==================== -->
+<section id="theoryScreen" class="screen">
+  <header class="topbar">
+    <div class="brand-link" onclick="goScreen('hubScreen')">
+      <div class="brand-dot">📘</div>
+      <span>Chức năng 1 — Lý Thuyết Linh Kiện</span>
+    </div>
+    <div class="nav-pills">
+      <button class="btn-nav" onclick="goScreen('hubScreen')">Menu chính</button>
+      <button class="btn-nav" onclick="goScreen('labScreen')">Sang Phòng Thí Nghiệm →</button>
+    </div>
+  </header>
+
+  <div class="theory-wrapper">
+    <div class="comp-selector-grid">
+      <div class="comp-topic-card active" id="topic-resistor" onclick="selectTheoryTopic('resistor')">
+        <span class="status-pill status-ready">Đã hoàn thiện • 4 Tầng</span>
+        <strong>1. Điện trở (Resistor)</strong>
+        <span style="font-size: 12.5px; color: var(--text-muted);">Định luật Ohm, Drude, WCA, Kelvin 4 dây, SRF & Nhiễu</span>
+      </div>
+
+      <div class="comp-topic-card" id="topic-inductor" onclick="selectTheoryTopic('inductor')">
+        <span class="status-pill status-empty">Chương trống • Nạp file</span>
+        <strong>2. Cuộn cảm (Inductor)</strong>
+        <span style="font-size: 12.5px; color: var(--text-muted);">Từ thông, tự cảm, lõi từ bão hòa (Kéo thả file để tự sắp xếp)</span>
+      </div>
+
+      <div class="comp-topic-card" id="topic-capacitor" onclick="selectTheoryTopic('capacitor')">
+        <span class="status-pill status-empty">Chương trống • Nạp file</span>
+        <strong>3. Tụ điện (Capacitor)</strong>
+        <span style="font-size: 12.5px; color: var(--text-muted);">Điện môi, ESR/ESL, nạp xả RC (Kéo thả file để tự sắp xếp)</span>
+      </div>
+
+      <div class="comp-topic-card" id="topic-semiconductor" onclick="selectTheoryTopic('semiconductor')">
+        <span class="status-pill status-empty">Chương trống • Nạp file</span>
+        <strong>4. Bán dẫn & Diode / BJT</strong>
+        <span style="font-size: 12.5px; color: var(--text-muted);">Chuyển tiếp P-N, vùng nghèo (Kéo thả file để tự sắp xếp)</span>
+      </div>
+    </div>
+
+    <!-- Khu vực nội dung Resistor -->
+    <div id="resistorTheoryView">
+      <div class="tier-tabs">
+        <button class="tier-btn active" onclick="selectResistorTier(1, this)">Phần I: Mức Cơ Bản</button>
+        <button class="tier-btn" onclick="selectResistorTier(2, this)">Phần II: Nâng Cao 1 (Vật lý Chất rắn & Datasheet)</button>
+        <button class="tier-btn" onclick="selectResistorTier(3, this)">Phần III: Nâng Cao 2 (Thiết kế Mạch, WCA & PCB)</button>
+        <button class="tier-btn" onclick="selectResistorTier(4, this)">Phần IV: Mức Chuyên Gia (RF, Nhiễu & SPICE)</button>
+      </div>
+
+      <div class="theory-content-box" id="resistorTierContent"></div>
+    </div>
+
+    <!-- Khu vực chương trống cho phép nạp file tự sắp xếp -->
+    <div id="emptyTopicView" style="display: none;">
+      <div class="theory-content-box">
+        <h3 id="emptyTopicTitle">Chương Lý Thuyết Mở Rộng</h3>
+        <p>Chương này hiện đang để trống. Bạn có thể tải lên tệp giáo trình (<code>.txt</code>, <code>.md</code>, <code>.csv</code>, <code>.json</code>), hệ thống sẽ tự động phân tách theo các đề mục lớn và sắp xếp thành thẻ học tập có cấu trúc.</p>
+
+        <div class="dropzone-box" id="fileDropZone">
+          <p style="font-size: 16px; font-weight: 700; color: var(--accent); margin-bottom: 8px;">📂 Kéo thả tệp tài liệu vào đây hoặc bấm để chọn tệp</p>
+          <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 14px;">Hệ thống tự động nhận diện các đề mục (Phần I, II, III, IV hoặc 1.1, 1.2...) và định dạng công thức</p>
+          <input type="file" id="theoryFileInput" accept=".txt,.md,.csv,.json" style="display: none;" />
+          <button class="btn-nav" onclick="document.getElementById('theoryFileInput').click()">Chọn tệp từ máy tính</button>
+        </div>
+
+        <div id="parsedFileOutput" style="margin-top: 22px;"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 4. CHỨC NĂNG 2: THÍ NGHIỆM MÔ PHỎNG ==================== -->
+<section id="labScreen" class="screen">
+  <header class="topbar">
+    <div class="brand-link" onclick="goScreen('hubScreen')">
+      <div class="brand-dot">🔬</div>
+      <span>Chức năng 2 — Phòng Thí Nghiệm Mạch Điện</span>
+    </div>
+    <div class="nav-pills">
+      <button class="btn-nav" onclick="goScreen('theoryScreen')">📘 Xem Lý Thuyết</button>
+      <button class="btn-nav" onclick="goScreen('hubScreen')">Menu chính</button>
+    </div>
+  </header>
+
+  <div class="lab-layout">
+    <!-- CỘT TRÁI: LỘ TRÌNH THÍ NGHIỆM -->
+    <aside class="lab-sidebar-left">
+      <div class="panel-card">
+        <div class="panel-title">Cấp độ 1: Đơn linh kiện</div>
+        <button class="level-btn active" id="btn-lvl-1r" onclick="setLabMode('single_r')">
+          <span>1A. Chỉ Điện trở (R) + Dây dẫn</span>
+          <span>R</span>
+        </button>
+        <button class="level-btn" id="btn-lvl-1l" onclick="setLabMode('single_l')">
+          <span>1B. Chỉ Cuộn cảm (L) + Dây dẫn</span>
+          <span>L</span>
+        </button>
+        <button class="level-btn" id="btn-lvl-1c" onclick="setLabMode('single_c')">
+          <span>1C. Chỉ Tụ điện (C) + Dây dẫn</span>
+          <span>C</span>
+        </button>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-title">Cấp độ 2: Hoán vị 2 linh kiện</div>
+        <p style="font-size: 11.5px; color: var(--text-muted); margin-bottom: 6px;">
+          Thử nghiệm ghép nối & hoán vị vị trí 2 linh kiện bất kỳ:
+        </p>
+        <select id="perm2Select" class="perm-select" onchange="setLabMode('perm2')">
+          <option value="R-L|series">R nối tiếp L (R → L)</option>
+          <option value="L-R|series">Hoán vị: L nối tiếp R (L → R)</option>
+          <option value="R-C|series">R nối tiếp C (R → C)</option>
+          <option value="C-R|series">Hoán vị: C nối tiếp R (C → R)</option>
+          <option value="L-C|series">L nối tiếp C (L → C)</option>
+          <option value="C-L|series">Hoán vị: C nối tiếp L (C → L)</option>
+          <option value="R-L|parallel">R song song L (R // L)</option>
+          <option value="R-C|parallel">R song song C (R // C)</option>
+          <option value="L-C|parallel">L song song C (L // C)</option>
+        </select>
+        <button class="level-btn" id="btn-lvl-2" style="margin-top: 8px;" onclick="setLabMode('perm2')">
+          <span>Kích hoạt mạch 2 linh kiện</span>
+          <span>2X</span>
+        </button>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-title">Cấp độ 3: Tổ hợp 3 linh kiện</div>
+        <select id="perm3Select" class="perm-select" onchange="setLabMode('perm3')">
+          <option value="R-L-C|series">RLC Nối tiếp (R → L → C)</option>
+          <option value="L-C-R|series">Hoán vị: L → C → R</option>
+          <option value="C-R-L|series">Hoán vị: C → R → L</option>
+          <option value="R-L-C|parallel">RLC Song song (R // L // C)</option>
+          <option value="R-L-C|mixed">Hỗn hợp: R nối tiếp (L // C)</option>
+        </select>
+        <button class="level-btn" id="btn-lvl-3" style="margin-top: 8px;" onclick="setLabMode('perm3')">
+          <span>Kích hoạt mạch 3 linh kiện</span>
+          <span>3X</span>
+        </button>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-title">Cấp độ 4: Nâng cao</div>
+        <button class="level-btn" id="btn-lvl-4" onclick="setLabMode('adv_bridge')">
+          <span>Mạch Cầu & Cộng hưởng Bậc cao</span>
+          <span>PRO</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- CỘT GIỮA: CANVAS MÔ PHỎNG + HUD -->
+    <main class="lab-center">
+      <div class="lab-top-controls">
+        <!-- Chuyển nguồn AC / DC & Khóa K -->
+        <div class="toggle-group">
+          <button id="btnSwitchK" class="btn-switch-k closed" onclick="toggleSwitchK()">
+            🔌 Khóa K: ĐANG ĐÓNG
+          </button>
+          <button id="btnSourceDC" class="chip-toggle on-dc" onclick="setSourceType('DC')">🔋 DC</button>
+          <button id="btnSourceAC" class="chip-toggle" onclick="setSourceType('AC')">〰 AC</button>
+        </div>
+
+        <!-- Phân tách Electron & Chiều dòng điện + Điện từ trường -->
+        <div class="toggle-group">
+          <button id="btnToggleE" class="chip-toggle on-e" onclick="toggleLayer('showElectrons')">
+            🔵 Electron ($e^-$)
+          </button>
+          <button id="btnToggleI" class="chip-toggle on-i" onclick="toggleLayer('showCurrent')">
+            🟠 Dòng quy ước ($I$)
+          </button>
+          <button id="btnToggleEM" class="chip-toggle on-em" onclick="toggleLayer('showEMField')">
+            🟣 Vi mô & Điện Từ Trường ($\vec{E}, \vec{B}, \vec{E}_{\text{xoáy}}$)
+          </button>
+        </div>
+      </div>
+
+      <div class="canvas-stage">
+        <canvas id="simCanvas"></canvas>
+
+        <!-- Góc nhỏ hiển thị Vận tốc trôi v_d -->
+        <div class="drift-hud">
+          <div class="drift-hud-title">
+            <span>⚡ VẬN TỐC TRÔI ELECTRON ($v_d$)</span>
+          </div>
+          <div class="drift-val-main" id="hudDriftVel">0.000 mm/s</div>
+          <div class="drift-sub" id="hudDriftFormula">v_d = I / (n·e·A) | I = 0.00 A</div>
+          <div class="drift-sub" id="hudMicroStatus" style="color: #cbd5e1;">Khóa K đóng • Mạch dẫn điện</div>
+        </div>
+
+        <!-- Mini Oscilloscope góc phải -->
+        <div class="scope-hud">
+          <div class="scope-hud-head">
+            <span><strong style="color:#38bdf8;">u_nguồn</strong> & <strong style="color:#f59e0b;">i(t)</strong></span>
+            <span id="scopeTimeLabel">t = 0.0 ms</span>
+          </div>
+          <canvas id="miniScope"></canvas>
+        </div>
+      </div>
+    </main>
+
+    <!-- CỘT PHẢI: ĐỒNG HỒ VẠN NĂNG, THỜI GIAN TUYỆT ĐỐI & THANH TRƯỢT -->
+    <aside class="lab-sidebar-right">
+      <!-- ĐỒNG HỒ VẠN NĂNG ĐO ÁP (VOLTMETER) -->
+      <div class="dmm-card">
+        <div class="panel-title" style="color: #fde047; margin-bottom: 6px;">
+          <span>📟 Vôn Kế Số (Kéo 2 Que Đo Vào Mạch)</span>
+          <button class="dmm-btn" style="font-size: 10px;" onclick="resetProbes()">Thu que</button>
+        </div>
+        <div class="dmm-lcd">
+          <div class="dmm-lcd-top">
+            <span id="dmmModeLabel">AUTO • DC VOLTS</span>
+            <span id="dmmPinStatus">🔴 Chưa chạm | ⚫ Chưa chạm</span>
+          </div>
+          <div class="dmm-lcd-main" id="dmmReading">0.000 V</div>
+          <div class="dmm-lcd-sub">
+            <span id="dmmRedNode">V(+): ---</span>
+            <span id="dmmBlackNode">V(−): ---</span>
+          </div>
+        </div>
+        <div class="dmm-controls-row">
+          <div style="display:flex; gap:4px;">
+            <button id="btnDmmDC" class="dmm-btn active" onclick="setDmmMode('DC')">DC V</button>
+            <button id="btnDmmAC" class="dmm-btn" onclick="setDmmMode('AC')">AC RMS</button>
+          </div>
+          <span style="font-size: 10.5px; color: #cbd5e1;">Kéo 🔴 & ⚫ trên hình</span>
+        </div>
+      </div>
+
+      <!-- ĐIỀU KHIỂN THỜI GIAN TUYỆT ĐỐI -->
+      <div class="panel-card">
+        <div class="panel-title">
+          <span>⏱ Điều Khiển Thời Gian Tuyệt Đối</span>
+          <button id="btnPausePlay" class="chip-toggle on-dc" style="padding: 2px 8px;" onclick="togglePause()">⏸ Đang chạy</button>
+        </div>
+        <div class="slider-item" style="margin-bottom: 4px;">
+          <div class="slider-label">
+            <span>Tốc độ dòng thời gian (Siêu chậm → Nhanh)</span>
+            <span class="val" id="lblTimeSpeed">1.00x</span>
+          </div>
+          <input type="range" id="sliderTimeSpeed" min="0.01" max="4.0" step="0.01" value="1.0" oninput="updateSliders()" />
+        </div>
+        <div class="time-step-row">
+          <button class="btn-step" onclick="stepSingleFrame(0.0002)">Nhích +0.2ms</button>
+          <button class="btn-step" onclick="stepSingleFrame(0.002)">Nhích +2.0ms</button>
+          <button class="btn-step" onclick="resetSimTime()">↺ t = 0</button>
+        </div>
+      </div>
+
+      <!-- THANH TRƯỢT THÔNG SỐ MẠCH & ĐIỆN MÔI -->
+      <div class="panel-card">
+        <div class="panel-title">
+          <span>🎛 Thông Số Mạch & Điện Môi</span>
+          <button class="dmm-btn" style="font-size: 10px; background: #0f766e; border-color: #2dd4bf;" onclick="dischargeCapacitor()">⚡ Xả tụ (q=0)</button>
+        </div>
+
+        <div class="slider-item">
+          <div class="slider-label">
+            <span>Điện áp nguồn ($U$ / $U_0$)</span>
+            <span class="val" id="lblVoltage">12.0 V</span>
+          </div>
+          <input type="range" id="sliderVoltage" min="1" max="50" step="0.5" value="12" oninput="updateSliders()" />
+        </div>
+
+        <div class="slider-item" id="rowFreq" style="display: none;">
+          <div class="slider-label">
+            <span>Tần số nguồn AC ($f$)</span>
+            <span class="val" id="lblFreq">50 Hz</span>
+          </div>
+          <input type="range" id="sliderFreq" min="2" max="150" step="1" value="50" oninput="updateSliders()" />
+        </div>
+
+        <div class="slider-item" id="rowR">
+          <div class="slider-label">
+            <span>Điện trở ($R$)</span>
+            <span class="val" id="lblR">10.0 Ω</span>
+          </div>
+          <input type="range" id="sliderR" min="1" max="100" step="1" value="10" oninput="updateSliders()" />
+        </div>
+
+        <div class="slider-item" id="rowL">
+          <div class="slider-label">
+            <span>Độ tự cảm ($L$)</span>
+            <span class="val" id="lblL">250 mH</span>
+          </div>
+          <input type="range" id="sliderL" min="20" max="1000" step="10" value="250" oninput="updateSliders()" />
+        </div>
+
+        <div class="slider-item" id="rowC">
+          <div class="slider-label">
+            <span>Điện dung nền ($C_0$)</span>
+            <span class="val" id="lblC">50 µF</span>
+          </div>
+          <input type="range" id="sliderC" min="10" max="250" step="5" value="50" oninput="updateSliders()" />
+          <div class="slider-label" style="margin-top: 6px;">
+            <span>Khoảng cách 2 bản cực ($d$)</span>
+            <span class="val" id="lblPlateDist">1.0 mm</span>
+          </div>
+          <input type="range" id="sliderPlateDist" min="0.5" max="2.5" step="0.1" value="1.0" oninput="updateSliders()" />
+          <div class="slider-label" style="margin-top: 6px;">
+            <span>Chất điện môi tụ ($\varepsilon_r$)</span>
+            <span class="val" id="lblDielectric" style="color: #34d399;">Giấy ($\varepsilon_r = 3.5$)</span>
+          </div>
+          <select id="selectDielectric" class="perm-select" style="margin-top:2px; padding:5px 8px; font-size:12px;" onchange="updateSliders()">
+            <option value="1.0">Chân không / Không khí (εᵣ = 1.0)</option>
+            <option value="3.5" selected>Giấy tẩm dầu (εᵣ = 3.5)</option>
+            <option value="7.0">Thủy tinh / Mica (εᵣ = 7.0)</option>
+            <option value="25.0">Gốm Titanat mật độ cao (εᵣ = 25.0)</option>
+          </select>
+        </div>
+
+        <div class="slider-item">
+          <div class="slider-label">
+            <span>Tiết diện dây dẫn ($A$)</span>
+            <span class="val" id="lblArea">1.0 mm²</span>
+          </div>
+          <input type="range" id="sliderArea" min="0.2" max="5.0" step="0.1" value="1.0" oninput="updateSliders()" />
+        </div>
+      </div>
+
+      <!-- Đồng hồ đo tổng hợp -->
+      <div class="panel-card">
+        <div class="panel-title">📊 Giá Trị Tức Thời Toàn Mạch</div>
+        <div class="meter-grid">
+          <div class="meter-box">
+            <small>Dòng điện tổng $i(t)$</small>
+            <strong id="mCurrent" style="color: var(--current);">0.000 A</strong>
+          </div>
+          <div class="meter-box">
+            <small>Tốc độ biến thiên $di/dt$</small>
+            <strong id="mDiDt" style="color: #c084fc;">0.0 A/s</strong>
+          </div>
+          <div class="meter-box">
+            <small>Điện tích tụ $q(t)$</small>
+            <strong id="mChargeQ" style="color: #34d399;">0.00 mC</strong>
+          </div>
+          <div class="meter-box">
+            <small>Công suất nhiệt $p_R(t)$</small>
+            <strong id="mPower" style="color: #fb7185;">0.00 W</strong>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<script>
+/* ============================================================================
+   1. NAVIGATION & HERO BACKGROUND ANIMATION
+============================================================================ */
+function goScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (id === 'labScreen') {
+    resizeLabCanvas();
+  }
+}
+
+// Background field lines on Landing Page
+(function initHeroBg() {
+  const c = document.getElementById('heroBgCanvas');
+  const ctx = c.getContext('2d');
+  let t = 0;
+  function resize() {
+    c.width = window.innerWidth;
+    c.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  function draw() {
+    ctx.clearRect(0, 0, c.width, c.height);
+    const cx = c.width / 2;
+    const cy = c.height / 2;
+    for (let i = 0; i < 6; i++) {
+      const r = 110 + i * 65 + Math.sin(t * 0.02 + i) * 12;
+      ctx.strokeStyle = i % 2 === 0 ? 'rgba(56, 189, 248, 0.14)' : 'rgba(168, 85, 247, 0.12)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, r * 1.45, r * 0.72, Math.sin(t * 0.005) * 0.2, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    t++;
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ============================================================================
+   2. CHỨC NĂNG 1: NỘI DUNG LÝ THUYẾT RESISTOR (4 PHÂN TẦNG) & TỰ SẮP XẾP FILE
+============================================================================ */
+const resistorTiers = {
+  1: `
+    <h3>Phần I — Mức Cơ Bản (Basic Level)</h3>
+    <p>Nền tảng vật lý trực quan về dòng điện, điện áp, điện trở, hiệu ứng tỏa nhiệt Joule-Lenz, quy tắc ghép mạch và nhận diện mã màu/SMD.</p>
+
+    <h4>1.1 Bản chất vật lý của Dòng điện, Điện áp và Điện trở</h4>
+    <ul>
+      <li><strong>Điện áp ($V$ hoặc $U$ [V]):</strong> Công cần thiết để dịch chuyển một đơn vị điện tích dương giữa hai điểm trong điện trường: $V_{AB} = \\frac{dW}{dq}$.</li>
+      <li><strong>Dòng điện ($I$ [A]):</strong> Tốc độ dịch chuyển có hướng của các hạt tải điện qua tiết diện ngang: $I(t) = \\frac{dq(t)}{dt}$.</li>
+      <li><strong>Quy ước chiều dòng điện vs Electron:</strong> Chiều dòng điện quy ước ($I$) đi từ cực dương $(+)$ sang cực âm $(-)$, <strong>ngược chiều</strong> với chuyển động trôi thực tế của các electron tự do ($q_e = -1.602 \\times 10^{-19}\\text{ C}$).</li>
+    </ul>
+
+    <div class="formula-block">
+      <strong>Định luật Ohm & Công thức hình học Pouillet:</strong><br/>
+      $$I = \\frac{V}{R} \\iff V = I \\cdot R \\qquad \\text{và} \\qquad R = \\rho \\frac{L}{A} = \\frac{L}{\\sigma A}$$
+    </div>
+
+    <h4>1.2 Hiệu ứng tỏa nhiệt Joule – Lenz & Quy tắc chọn dư công suất</h4>
+    <p>Năng lượng điện tiêu tán thành dao động nhiệt mạng tinh thể với công suất $P = V \\cdot I = I^2 R = \\frac{V^2}{R}$. Nhiệt độ thân điện trở ở trạng thái cân bằng: $T_{\\text{body}} = T_A + P \\cdot R_{\\theta JA}$.</p>
+    <div class="formula-block">
+      <strong>Quy tắc thiết kế an toàn (50% Derating Rule):</strong> Luôn chọn công suất danh định tối thiểu gấp đôi công suất tính toán thực tế: $P_{\\text{rated}} \\ge 2.0 \\times P_{\\text{calc,max}}$.
+    </div>
+
+    <h4>1.3 Vật liệu dẫn điện & Điện trở thực tế (ở 20°C)</h4>
+    <table class="sci-table">
+      <thead>
+        <tr><th>Vật liệu</th><th>Điện trở suất $\\rho$ ($\\Omega\\cdot\\text{m}$)</th><th>TCR $\\alpha_{20}$ (ppm/K)</th><th>Ứng dụng kỹ thuật</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Bạc (Ag)</td><td>$1.59 \\times 10^{-8}$</td><td>+3800</td><td>Tiếp điểm rơ-le, lớp mạ cao tần RF</td></tr>
+        <tr><td>Đồng ủ (Cu)</td><td>$1.68 \\times 10^{-8}$</td><td>+3930</td><td>Dây dẫn, đường mạch PCB, cuộn cảm</td></tr>
+        <tr><td>Manganin (Cu-Mn-Ni)</td><td>$4.82 \\times 10^{-7}$</td><td>$\\pm 15$</td><td>Điện trở Shunt đo dòng chính xác cao</td></tr>
+        <tr><td>Nichrome (NiCr)</td><td>$1.10 \\times 10^{-6}$</td><td>+170</td><td>Điện trở dây quấn công suất, dây gia nhiệt</td></tr>
+      </tbody>
+    </table>
+
+    <h4>1.4 Ghép mạch Nối tiếp, Song song & Chuỗi chuẩn E-Series</h4>
+    <ul>
+      <li><strong>Nối tiếp:</strong> $R_{\\text{eq}} = \\sum R_k$, quy tắc chia áp $V_k = V_{\\text{total}} \\frac{R_k}{R_{\\text{eq}}}$.</li>
+      <li><strong>Song song:</strong> $\\frac{1}{R_{\\text{eq}}} = \\sum \\frac{1}{R_k}$, quy tắc chia dòng $I_k = I_{\\text{total}} \\frac{R_{\\text{eq}}}{R_k}$.</li>
+      <li><strong>Chuỗi chuẩn IEC 60063:</strong> Giá trị phân bố theo cấp số nhân $R_k = R_0 \\cdot 10^{k/N}$ (E12 sai số $\\pm 10\\%$, E24 sai số $\\pm 5\\%$, E96 sai số $\\pm 1\\%$).</li>
+    </ul>
+  `,
+  2: `
+    <h3>Phần II — Mức Nâng Cao 1 (Solid-State Physics & Datasheets)</h3>
+    <p>Phân tích cơ chế tán xạ hạt tải vi mô theo mô hình Drude, quy tắc Matthiessen, điện trở vuông và giải mã các giới hạn vật lý trên Datasheet.</p>
+
+    <h4>2.1 Mô hình Drude & Vận tốc trôi Electron ($v_d$)</h4>
+    <p>Dưới tác dụng của điện trường $\\vec{E}$, electron tự do mật độ $n$ chịu lực điện trường $-e\\vec{E}$ và lực cản va chạm với nút mạng đặc trưng bởi thời gian hồi phục trung bình $\\tau$:</p>
+    <div class="formula-block">
+      $$m^* \\frac{dv_d}{dt} = -eE - \\frac{m^* v_d}{\\tau} \\xrightarrow{\\text{xác lập}} v_d = -\\frac{e\\tau}{m^*}E = -\\mu_e E$$
+      $$J = n(-e)v_d = \\left(\\frac{ne^2\\tau}{m^*}\\right)E = \\sigma E \\implies I = n e A |v_d| \\implies |v_d| = \\frac{I}{n \\cdot e \\cdot A}$$
+    </div>
+
+    <h4>2.2 Quy tắc Matthiessen & Hệ số nhiệt điện trở (TCR)</h4>
+    <p>Xác suất tán xạ tổng cộng bằng tổng xác suất tán xạ phonon nhiệt, tạp chất và khuyết tật mạng: $\\frac{1}{\\tau_{\\text{total}}} = \\frac{1}{\\tau_{\\text{ph}}(T)} + \\frac{1}{\\tau_{\\text{imp}}} + \\frac{1}{\\tau_{\\text{def}}} \\iff \\rho(T) = \\rho_{\\text{thermal}}(T) + \\rho_{\\text{residual}}$.</p>
+    <div class="formula-block">
+      $$R(T) = R_0 \\left[1 + \\text{TCR} \\cdot 10^{-6} \\cdot (T - T_0)\\right]$$
+    </div>
+
+    <h4>2.3 Điện trở vuông ($R_s$) & Thông số Datasheet ($V_{\\text{max}}, R_{\\text{crit}}$, VCR)</h4>
+    <ul>
+      <li><strong>Điện trở vuông:</strong> $R = \\left(\\frac{\\rho}{t}\\right)\\frac{L}{W} = R_s \\cdot N_{\\Box}$ (đơn vị $\\Omega/\\Box$), bất biến theo tỷ lệ kích thước hình vuông.</li>
+      <li><strong>Điện trở tới hạn ($R_{\\text{crit}}$):</strong> Giao điểm giữa giới hạn công suất và điện áp đánh thủng điện môi: $R_{\\text{crit}} = \\frac{V_{\\text{max}}^2}{P_{\\text{rated}}}$. Khi $R > R_{\\text{crit}}$, điện áp tối đa bị khóa cứng ở $V_{\\text{max}}$.</li>
+      <li><strong>Hệ số điện áp VCR:</strong> Độ biến thiên điện trở theo điện áp đặt vào ($\\text{ppm/V}$), đáng kể ở điện trở màng dày giá trị lớn do xuyên hầm lượng tử qua rào thủy tinh.</li>
+    </ul>
+  `,
+  3: `
+    <h3>Phần III — Mức Nâng Cao 2 (Circuit Design, WCA & PCB Layout)</h3>
+    <p>Thiết kế mạch chia áp chịu tải, phân tích sai số trường hợp xấu nhất (Worst-Case Analysis), đo dòng Shunt Kelvin 4 dây và quy tắc bố trí mạch in.</p>
+
+    <h4>3.1 Hiệu ứng tải trên mạch chia áp</h4>
+    <p>Khi mắc tải $R_L$ song song với nhánh dưới $R_2$, điện áp ra sụt giảm theo định lý Thévenin ($R_{\\text{th}} = R_1 \\parallel R_2$):</p>
+    <div class="formula-block">
+      $$\\epsilon_{\\text{load}} = \\frac{V_{\\text{out,loaded}} - V_{\\text{th}}}{V_{\\text{th}}} = -\\frac{R_{\\text{th}}}{R_{\\text{th}} + R_L}$$
+    </div>
+    <p><strong>Quy tắc mạch chia áp cứng:</strong> Để sai số tải $< 1\\%$, thiết kế $R_{\\text{th}} \\le 0.01 R_L$ hoặc chèn bộ đệm lặp điện áp Op-Amp.</p>
+
+    <h4>3.2 Phân tích sai số trường hợp xấu nhất (WCA)</h4>
+    <p>Ngân sách dung sai tổng hợp trên mỗi điện trở: $\\delta_{\\text{total}} = \\pm(\\delta_{\\text{init}} + |\\text{TCR}|\\cdot 10^{-6}|\\Delta T| + \\delta_{\\text{life}} + \\delta_{\\text{solder}})$. Với mạch chia áp hồi tiếp $V_{\\text{out}} = V_{\\text{ref}}(1 + R_1/R_2)$, biên cực đại $V_{\\text{out,max}}$ xảy ra tại góc $(R_{1,\\text{max}}, R_{2,\\text{min}})$.</p>
+
+    <h4>3.3 Điện trở Shunt & Đấu nối Kelvin 4 dây</h4>
+    <ul>
+      <li>Tách riêng cặp cực dẫn dòng lớn (<strong>Force+ / Force−</strong>) ở mép ngoài pad hàn khỏi cặp đường mạch mảnh lấy mẫu vi sai (<strong>Sense+ / Sense−</strong>) ở mép trong pad hàn.</li>
+      <li>Loại bỏ hoàn toàn điện trở đường đồng PCB và mối hàn thiếc ($\\text{TCR}_{\\text{Cu}} = +3930\\text{ ppm/K}$) khỏi kết quả đo dòng lớn.</li>
+    </ul>
+  `,
+  4: `
+    <h3>Phần IV — Mức Chuyên Gia (RF Parasitics, Noise, SPICE & Forensics)</h3>
+    <p>Mô hình hóa ký sinh tần số cao, tần số tự cộng hưởng SRF, hiệu ứng bề mặt, phân tích nhiễu vi mô và pháp y linh kiện.</p>
+
+    <h4>4.1 Mô hình ký sinh cao tần & Tần số tự cộng hưởng (SRF)</h4>
+    <p>Ở tần số cao, điện trở bao gồm điện cảm nối tiếp ký sinh $L_s$ ($0.3 - 1.5\\text{ nH}$) và điện dung song song ký sinh $C_p$ ($0.03 - 0.25\\text{ pF}$):</p>
+    <div class="formula-block">
+      $$Z(j\\omega) = (R + j\\omega L_s) \\parallel \\frac{1}{j\\omega C_p} \\qquad \\Longrightarrow \\qquad f_{\\text{SRF}} = \\frac{1}{2\\pi\\sqrt{L_s C_p}}$$
+    </div>
+    <ul>
+      <li>Nếu $R < \\sqrt{L_s / C_p}$: Linh kiện mang tính cảm kháng dưới $f_{\\text{SRF}}$ và chuyển sang dung kháng trên $f_{\\text{SRF}}$.</li>
+      <li><strong>Hiệu ứng bề mặt (Skin Effect):</strong> Ở tần số GHz, độ sâu thẩm thấu $\\delta = \\sqrt{\\frac{2\\rho}{\\omega\\mu_0\\mu_r}}$ thu hẹp tiết diện dẫn khiến $R_{\\text{AC}}(f) \\propto \\sqrt{f}$.</li>
+    </ul>
+
+    <h4>4.2 Nhiễu nhiệt Johnson – Nyquist, Nhiễu $1/f$ & Hiệu ứng Seebeck</h4>
+    <div class="formula-block">
+      $$e_n = \\sqrt{4 k_B T R} \\; [\\text{V}/\\sqrt{\\text{Hz}}] \\qquad \\text{và} \\qquad V_{\\text{EMF,Seebeck}} = S_{AB} \\cdot (T_1 - T_2)$$
+    </div>
+    <p>Dùng điện trở màng mỏng (Thin Film) hoặc lá kim loại để giảm thiểu nhiễu dòng $1/f$ và bố trí đối xứng nhiệt trên PCB để triệt tiêu suất điện động nhiệt điện Seebeck.</p>
+  `
+};
+
+function selectTheoryTopic(topic) {
+  document.querySelectorAll('.comp-topic-card').forEach(c => c.classList.remove('active'));
+  document.getElementById('topic-' + topic).classList.add('active');
+
+  if (topic === 'resistor') {
+    document.getElementById('resistorTheoryView').style.display = 'block';
+    document.getElementById('emptyTopicView').style.display = 'none';
+  } else {
+    document.getElementById('resistorTheoryView').style.display = 'none';
+    document.getElementById('emptyTopicView').style.display = 'block';
+    const names = {
+      inductor: 'Chương 2 — Cuộn Cảm (Inductor)',
+      capacitor: 'Chương 3 — Tụ Điện (Capacitor)',
+      semiconductor: 'Chương 4 — Linh Kiện Bán Dẫn'
+    };
+    document.getElementById('emptyTopicTitle').textContent = names[topic] || 'Chương Lý Thuyết';
+    document.getElementById('parsedFileOutput').innerHTML = '';
+  }
+}
+
+function selectResistorTier(tier, btn) {
+  document.querySelectorAll('.tier-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const container = document.getElementById('resistorTierContent');
+  container.innerHTML = resistorTiers[tier];
+  if (window.renderMathInElement) {
+    renderMathInElement(container, {
+      delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]
+    });
+  }
+}
+
+// Auto-organize uploaded file into structured sections
+const dropZone = document.getElementById('fileDropZone');
+const fileInput = document.getElementById('theoryFileInput');
+
+dropZone.addEventListener('dragover', (e) => {
+  e.preventDefault();
+  dropZone.classList.add('dragover');
+});
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+dropZone.addEventListener('drop', (e) => {
+  e.preventDefault();
+  dropZone.classList.remove('dragover');
+  if (e.dataTransfer.files.length) handleTheoryFile(e.dataTransfer.files[0]);
+});
+fileInput.addEventListener('change', (e) => {
+  if (e.target.files.length) handleTheoryFile(e.target.files[0]);
+});
+
+function handleTheoryFile(file) {
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    const raw = ev.target.result;
+    const lines = raw.split(/\r?\n/).filter(l => l.trim().length > 0);
+    let sections = [];
+    let currentSec = { title: 'Tổng quan tài liệu: ' + file.name, items: [] };
+
+    lines.forEach(line => {
+      const trimmed = line.trim();
+      if (/^(PHẦN|CHƯƠNG|MỤC|\d+\.\d+|\d+\.|#+)/i.test(trimmed) && trimmed.length < 110) {
+        if (currentSec.items.length > 0) sections.push(currentSec);
+        currentSec = { title: trimmed.replace(/^#+\s*/, ''), items: [] };
+      } else {
+        currentSec.items.push(trimmed);
+      }
+    });
+    if (currentSec.items.length > 0) sections.push(currentSec);
+
+    let html = `<div style="margin-bottom:12px; color:#34d399; font-weight:600;">✅ Đã tự động phân tích và sắp xếp thành ${sections.length} đề mục từ tệp "${file.name}":</div>`;
+    sections.forEach((sec, idx) => {
+      html += `
+        <div style="background:#090f1d; border:1px solid var(--border); border-radius:10px; padding:14px; margin-bottom:12px;">
+          <h4 style="margin-top:0; color:var(--accent);">Mục ${idx + 1}: ${sec.title}</h4>
+          ${sec.items.map(p => `<p style="margin-bottom:6px; font-size:13.5px;">${p}</p>`).join('')}
+        </div>
+      `;
+    });
+    const out = document.getElementById('parsedFileOutput');
+    out.innerHTML = html;
+    if (window.renderMathInElement) {
+      renderMathInElement(out, {
+        delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]
+      });
+    }
+  };
+  reader.readAsText(file);
+}
+
+// Init default Resistor Tier 1
+selectResistorTier(1);
+
+/* ============================================================================
+   3. CHỨC NĂNG 2: PHÒNG THÍ NGHIỆM MÔ PHỎNG VẬT LÝ NÂNG CAO
+============================================================================ */
+const simCanvas = document.getElementById('simCanvas');
+const sctx = simCanvas.getContext('2d');
+const miniScope = document.getElementById('miniScope');
+const mctx = miniScope.getContext('2d');
+
+const labState = {
+  mode: 'single_r',
+  sourceType: 'DC',
+  switchClosed: true,
+  showElectrons: true,
+  showCurrent: true,
+  showEMField: true,
+  paused: false,
+  timeSpeed: 1.0,
+  simTime: 0,
+  // Sliders
+  V: 12.0,
+  freq: 50,
+  R: 10.0,
+  L: 0.250,
+  C_base: 0.000050,
+  plateDistMM: 1.0,
+  epsR: 3.5,
+  areaMM2: 1.0,
+  // Dynamic physics state
+  iTotal: 0,
+  prevITotal: 0,
+  diDt: 0,
+  vSourceInst: 12.0,
+  qCap: 0,
+  capSteadyDC: false,
+  iBranch1: 0,
+  iBranch2: 0,
+  iBranch3: 0,
+  scopeHistory: [],
+  ePhase: 0,
+  iPhase: 0,
+  // Interactive Nodes for Voltmeter Probes
+  nodes: [],
+  switchRect: { x: 0, y: 0, w: 64, h: 36 },
+  // Voltmeter (DMM) state & Draggable Probes
+  dmmMode: 'DC',
+  acHistory: [],
+  probes: {
+    red: { x: 0, y: 0, dragging: false, snappedNode: null, initialized: false },
+    black: { x: 0, y: 0, dragging: false, snappedNode: null, initialized: false }
+  }
+};
+
+function getEffectiveC() {
+  // C = eps_r * C0 / (d / 1.0mm)
+  return (labState.C_base * labState.epsR) / labState.plateDistMM;
+}
+
+function dischargeCapacitor() {
+  labState.qCap = 0;
+  labState.capSteadyDC = false;
+  labState.iTotal = 0;
+  labState.prevITotal = 0;
+  labState.diDt = 0;
+}
+
+function resizeLabCanvas() {
+  const stage = simCanvas.parentElement;
+  if (!stage) return;
+  simCanvas.width = stage.clientWidth;
+  simCanvas.height = stage.clientHeight;
+  miniScope.width = miniScope.parentElement.clientWidth - 12;
+  miniScope.height = miniScope.parentElement.clientHeight - 28;
+
+  if (!labState.probes.red.initialized && simCanvas.width > 100) {
+    resetProbes();
+    labState.probes.red.initialized = true;
+  }
+}
+window.addEventListener('resize', resizeLabCanvas);
+
+function resetProbes() {
+  const w = simCanvas.width || 700;
+  labState.probes.red.x = w - 95;
+  labState.probes.red.y = 42;
+  labState.probes.red.snappedNode = null;
+  labState.probes.black.x = w - 45;
+  labState.probes.black.y = 42;
+  labState.probes.black.snappedNode = null;
+}
+
+function toggleSwitchK() {
+  labState.switchClosed = !labState.switchClosed;
+  labState.capSteadyDC = false;
+  const btn = document.getElementById('btnSwitchK');
+  if (labState.switchClosed) {
+    btn.textContent = '🔌 Khóa K: ĐANG ĐÓNG';
+    btn.className = 'btn-switch-k closed';
+  } else {
+    btn.textContent = '✂ Khóa K: ĐANG NGẮT';
+    btn.className = 'btn-switch-k open';
+  }
+}
+
+function setDmmMode(mode) {
+  labState.dmmMode = mode;
+  document.getElementById('btnDmmDC').className = mode === 'DC' ? 'dmm-btn active' : 'dmm-btn';
+  document.getElementById('btnDmmAC').className = mode === 'AC' ? 'dmm-btn active' : 'dmm-btn';
+  document.getElementById('dmmModeLabel').textContent = mode === 'DC' ? 'MANUAL • DC VOLTS' : 'TRUE RMS • AC VOLTS';
+}
+
+function stepSingleFrame(dtStep) {
+  // Pause continuous playback and advance by exact dtStep
+  if (!labState.paused) {
+    togglePause();
+  }
+  const sub = 10;
+  for (let i = 0; i < sub; i++) {
+    stepPhysics(dtStep / sub);
+  }
+  const speedFactor = Math.max(-4.5, Math.min(4.5, labState.iTotal * 1.8)) * (dtStep / 0.002);
+  labState.iPhase += speedFactor;
+  labState.ePhase -= speedFactor;
+  updateMetersAndHUD();
+}
+
+function setLabMode(mode) {
+  labState.mode = mode;
+  document.querySelectorAll('.level-btn').forEach(b => b.classList.remove('active'));
+  const mapBtn = {
+    single_r: 'btn-lvl-1r',
+    single_l: 'btn-lvl-1l',
+    single_c: 'btn-lvl-1c',
+    perm2: 'btn-lvl-2',
+    perm3: 'btn-lvl-3',
+    adv_bridge: 'btn-lvl-4'
+  };
+  if (mapBtn[mode]) document.getElementById(mapBtn[mode]).classList.add('active');
+
+  const activeComps = getActiveComponentList();
+  document.getElementById('rowR').style.display = activeComps.includes('R') ? 'block' : 'none';
+  document.getElementById('rowL').style.display = activeComps.includes('L') ? 'block' : 'none';
+  document.getElementById('rowC').style.display = activeComps.includes('C') ? 'block' : 'none';
+
+  resetSimTime();
+}
+
+function getActiveComponentList() {
+  if (labState.mode === 'single_r') return ['R'];
+  if (labState.mode === 'single_l') return ['L'];
+  if (labState.mode === 'single_c') return ['C'];
+  if (labState.mode === 'perm2') {
+    return document.getElementById('perm2Select').value.split('|')[0].split('-');
+  }
+  if (labState.mode === 'perm3') {
+    return document.getElementById('perm3Select').value.split('|')[0].split('-');
+  }
+  return ['R', 'L', 'C'];
+}
+
+function getTopology() {
+  if (labState.mode === 'perm2') return document.getElementById('perm2Select').value.split('|')[1];
+  if (labState.mode === 'perm3') return document.getElementById('perm3Select').value.split('|')[1];
+  if (labState.mode === 'adv_bridge') return 'bridge';
+  return 'series';
+}
+
+function setSourceType(type) {
+  labState.sourceType = type;
+  labState.capSteadyDC = false;
+  document.getElementById('btnSourceDC').className = type === 'DC' ? 'chip-toggle on-dc' : 'chip-toggle';
+  document.getElementById('btnSourceAC').className = type === 'AC' ? 'chip-toggle on-ac' : 'chip-toggle';
+  document.getElementById('rowFreq').style.display = type === 'AC' ? 'block' : 'none';
+  resetSimTime();
+}
+
+function toggleLayer(key) {
+  labState[key] = !labState[key];
+  const btnMap = {
+    showElectrons: ['btnToggleE', 'on-e'],
+    showCurrent: ['btnToggleI', 'on-i'],
+    showEMField: ['btnToggleEM', 'on-em']
+  };
+  const [id, cls] = btnMap[key];
+  document.getElementById(id).className = labState[key] ? `chip-toggle ${cls}` : 'chip-toggle';
+}
+
+function togglePause() {
+  labState.paused = !labState.paused;
+  const btn = document.getElementById('btnPausePlay');
+  btn.textContent = labState.paused ? '▶ Tạm dừng' : '⏸ Đang chạy';
+  btn.className = labState.paused ? 'chip-toggle on-ac' : 'chip-toggle on-dc';
+}
+
+function resetSimTime() {
+  labState.simTime = 0;
+  labState.iTotal = 0;
+  labState.prevITotal = 0;
+  labState.diDt = 0;
+  labState.qCap = 0;
+  labState.capSteadyDC = false;
+  labState.iBranch1 = 0;
+  labState.iBranch2 = 0;
+  labState.iBranch3 = 0;
+  labState.scopeHistory = [];
+  labState.acHistory = [];
+  labState.ePhase = 0;
+  labState.iPhase = 0;
+}
+
+function updateSliders() {
+  labState.timeSpeed = parseFloat(document.getElementById('sliderTimeSpeed').value);
+  labState.V = parseFloat(document.getElementById('sliderVoltage').value);
+  labState.freq = parseFloat(document.getElementById('sliderFreq').value);
+  labState.R = parseFloat(document.getElementById('sliderR').value);
+  labState.L = parseFloat(document.getElementById('sliderL').value) / 1000.0;
+  labState.C_base = parseFloat(document.getElementById('sliderC').value) / 1e6;
+  labState.plateDistMM = parseFloat(document.getElementById('sliderPlateDist').value);
+  labState.epsR = parseFloat(document.getElementById('selectDielectric').value);
+  labState.areaMM2 = parseFloat(document.getElementById('sliderArea').value);
+
+  // Changing V, C0, d, or epsR breaks steady-state DC so capacitor charges/discharges smoothly to new Q = C_eff * V
+  labState.capSteadyDC = false;
+
+  const C_eff_uF = getEffectiveC() * 1e6;
+  const dielNames = {
+    '1': `Chân không (εᵣ=1 → C=${C_eff_uF.toFixed(0)}µF)`,
+    '3.5': `Giấy dầu (εᵣ=3.5 → C=${C_eff_uF.toFixed(0)}µF)`,
+    '7': `Thủy tinh (εᵣ=7 → C=${C_eff_uF.toFixed(0)}µF)`,
+    '25': `Gốm Titanat (εᵣ=25 → C=${C_eff_uF.toFixed(0)}µF)`
+  };
+
+  document.getElementById('lblTimeSpeed').textContent = labState.timeSpeed.toFixed(2) + 'x';
+  document.getElementById('lblVoltage').textContent = labState.V.toFixed(1) + ' V';
+  document.getElementById('lblFreq').textContent = labState.freq + ' Hz';
+  document.getElementById('lblR').textContent = labState.R.toFixed(1) + ' Ω';
+  document.getElementById('lblL').textContent = (labState.L * 1000).toFixed(0) + ' mH';
+  document.getElementById('lblC').textContent = (labState.C_base * 1e6).toFixed(0) + ' µF';
+  document.getElementById('lblPlateDist').textContent = labState.plateDistMM.toFixed(1) + ' mm';
+  document.getElementById('lblDielectric').textContent = dielNames[String(labState.epsR)] || `εᵣ = ${labState.epsR}`;
+  document.getElementById('lblArea').textContent = labState.areaMM2.toFixed(1) + ' mm²';
+}
+
+/* ---------------- CANVAS INTERACTION: CLICK SWITCH K & DRAG VOLTMETER PROBES ---------------- */
+/* ---------------- PHYSICS SOLVER (ADAPTIVE SUB-STEPPING & DC STEADY-STATE CLAMP) ---------------- */
+function stepPhysics(dtTotal) {
+  const comps = getActiveComponentList();
+  const topo = getTopology();
+  const C_eff = getEffectiveC();
+
+  // Compute characteristic circuit time constant tau to determine adaptive sub-steps
+  // For pure C (1C), include realistic internal source/lead resistance R_lead = 4.0 Ohm so charging curve is clearly visible!
+  const hasR = comps.includes('R');
+  const hasL = comps.includes('L');
+  const hasC = comps.includes('C');
+  const R_series_base = hasR ? labState.R : (hasC && !hasL ? 4.0 : 0.25);
+
+  let tauMin = dtTotal;
+  if (hasC) {
+    const tauRC = R_series_base * C_eff;
+    tauMin = Math.min(tauMin, tauRC * 0.05);
+  }
+  if (hasL) {
+    const tauRL = labState.L / Math.max(0.5, R_series_base);
+    tauMin = Math.min(tauMin, tauRL * 0.05);
+  }
+  if (hasL && hasC) {
+    const periodLC = 2 * Math.PI * Math.sqrt(labState.L * C_eff);
+    tauMin = Math.min(tauMin, periodLC * 0.02);
+  }
+
+  const numSub = Math.max(8, Math.min(120, Math.ceil(dtTotal / Math.max(1e-6, tauMin))));
+  const dt = dtTotal / numSub;
+
+  labState.prevITotal = labState.iTotal;
+
+  for (let step = 0; step < numSub; step++) {
+    const omega = 2 * Math.PI * labState.freq;
+    const vSrc = labState.sourceType === 'DC'
+      ? labState.V
+      : labState.V * Math.sin(omega * labState.simTime);
+    labState.vSourceInst = vSrc;
+
+    // When Switch K is OPEN, huge air-gap resistance (1e8 Ohm) preserves capacitor charge qCap!
+    const rSwitch = labState.switchClosed ? 0.0 : 1e8;
+
+    if (topo === 'series') {
+      const R_eff = R_series_base + rSwitch;
+
+      if (!labState.switchClosed) {
+        // Switch K is OPEN: circuit broken -> iTotal drops to 0, qCap is strictly conserved!
+        labState.iTotal = 0;
+        labState.capSteadyDC = false;
+      } else if (labState.sourceType === 'DC' && hasC && !hasL) {
+        // Exact analytical exponential solution for RC / pure-C DC charging -> ZERO numerical oscillation!
+        const qTarget = C_eff * vSrc;
+        const vCapNow = labState.qCap / C_eff;
+
+        if (labState.capSteadyDC || Math.abs(vCapNow - vSrc) < 1e-4) {
+          // Steady-state reached: capacitor is 100% charged, current = 0, charge Q = C*U locked completely still!
+          labState.qCap = qTarget;
+          labState.iTotal = 0;
+          labState.capSteadyDC = true;
+        } else {
+          const tau = R_eff * C_eff;
+          const decay = Math.exp(-dt / tau);
+          labState.qCap = qTarget + (labState.qCap - qTarget) * decay;
+          labState.iTotal = (vSrc - labState.qCap / C_eff) / R_eff;
+        }
+      } else {
+        // General RLC / RL / R ODE with Backward Euler
+        const L_eff = hasL ? labState.L : 0.0;
+        const vCap = hasC ? (labState.qCap / C_eff) : 0;
+
+        if (L_eff > 0) {
+          const denom = (L_eff / dt) + R_eff + (hasC ? (dt / C_eff) : 0);
+          const num = vSrc + (L_eff / dt) * labState.iTotal - vCap;
+          const iNext = num / denom;
+          labState.iTotal = iNext;
+          if (hasC) {
+            labState.qCap += iNext * dt;
+          }
+          // Lock DC steady state for damped RLC once oscillations die out
+          if (labState.sourceType === 'DC' && hasC && hasR &&
+              Math.abs(labState.iTotal) < 1e-5 && Math.abs(labState.qCap / C_eff - vSrc) < 1e-4) {
+            labState.qCap = C_eff * vSrc;
+            labState.iTotal = 0;
+            labState.capSteadyDC = true;
+          }
+        } else {
+          // Pure R or AC RC without L
+          if (hasC) {
+            const denom = R_eff + (dt / C_eff);
+            const iNext = (vSrc - vCap) / denom;
+            labState.iTotal = iNext;
+            labState.qCap += iNext * dt;
+          } else {
+            labState.iTotal = vSrc / R_eff;
+          }
+        }
+      }
+    } else if (topo === 'parallel') {
+      if (!labState.switchClosed) {
+        labState.iTotal = 0;
+        if (hasL && hasC) {
+          const vCap = labState.qCap / C_eff;
+          const idxL = comps.indexOf('L');
+          const idxC = comps.indexOf('C');
+          let iL = idxL === 0 ? labState.iBranch1 : (idxL === 1 ? labState.iBranch2 : labState.iBranch3);
+          const iL_next = (vCap + (labState.L / dt) * iL) / ((labState.L / dt) + 0.3);
+          const iC_next = -iL_next;
+          labState.qCap += iC_next * dt;
+          if (idxL === 0) labState.iBranch1 = iL_next; else if (idxL === 1) labState.iBranch2 = iL_next; else labState.iBranch3 = iL_next;
+          if (idxC === 0) labState.iBranch1 = iC_next; else if (idxC === 1) labState.iBranch2 = iC_next; else labState.iBranch3 = iC_next;
+        } else {
+          labState.iBranch1 = 0;
+          labState.iBranch2 = 0;
+          labState.iBranch3 = 0;
+        }
+      } else {
+        let iSum = 0;
+        comps.forEach((c, idx) => {
+          let ib = 0;
+          if (c === 'R') {
+            ib = vSrc / labState.R;
+          } else if (c === 'L') {
+            const prevI = idx === 0 ? labState.iBranch1 : (idx === 1 ? labState.iBranch2 : labState.iBranch3);
+            ib = (vSrc + (labState.L / dt) * prevI) / ((labState.L / dt) + 0.2);
+          } else if (c === 'C') {
+            if (labState.sourceType === 'DC') {
+              const qTarget = C_eff * vSrc;
+              const vC = labState.qCap / C_eff;
+              if (Math.abs(vC - vSrc) < 1e-4) {
+                labState.qCap = qTarget;
+                ib = 0;
+              } else {
+                const tauC = 2.0 * C_eff;
+                labState.qCap = qTarget + (labState.qCap - qTarget) * Math.exp(-dt / tauC);
+                ib = (vSrc - labState.qCap / C_eff) / 2.0;
+              }
+            } else {
+              const vC = labState.qCap / C_eff;
+              ib = (vSrc - vC) / (2.0 + dt / C_eff);
+              labState.qCap += ib * dt;
+            }
+          }
+          if (idx === 0) labState.iBranch1 = ib;
+          if (idx === 1) labState.iBranch2 = ib;
+          if (idx === 2) labState.iBranch3 = ib;
+          iSum += ib;
+        });
+        labState.iTotal = iSum;
+      }
+    } else {
+      // Mixed / Bridge: R series with (L // C)
+      if (!labState.switchClosed) {
+        labState.iTotal = 0;
+        const vNode = labState.qCap / C_eff;
+        const iL = (vNode + (labState.L / dt) * labState.iBranch1) / ((labState.L / dt) + 0.25);
+        const iC = -iL;
+        labState.iBranch1 = iL;
+        labState.iBranch2 = iC;
+        labState.qCap += iC * dt;
+      } else {
+        const vNode = labState.qCap / C_eff;
+        const iR = (vSrc - vNode) / labState.R;
+        const iL = (vNode + (labState.L / dt) * labState.iBranch1) / ((labState.L / dt) + 0.25);
+        const iC = iR - iL;
+        labState.iBranch1 = iL;
+        labState.iBranch2 = iC;
+        labState.qCap += iC * dt;
+        labState.iTotal = iR;
+      }
+    }
+
+    labState.simTime += dt;
+  }
+
+  labState.diDt = (labState.iTotal - labState.prevITotal) / dtTotal;
+}
+
+function updateMetersAndHUD() {
+  const I = labState.iTotal;
+  const V = labState.vSourceInst;
+  const comps = getActiveComponentList();
+  const C_eff = getEffectiveC();
+  const vCap = labState.qCap / C_eff;
+  const P_res = comps.includes('R') ? (I * I * labState.R) : 0;
+
+  const n_cu = 8.5e28;
+  const e_charge = 1.60217663e-19;
+  const A_m2 = labState.areaMM2 * 1e-6;
+  const vd_ms = Math.abs(I) / (n_cu * e_charge * A_m2);
+  const vd_mms = vd_ms * 1000;
+
+  document.getElementById('hudDriftVel').textContent =
+    vd_mms >= 0.01 ? `${vd_mms.toFixed(3)} mm/s` : `${(vd_mms * 1000).toFixed(2)} µm/s`;
+  document.getElementById('hudDriftFormula').textContent =
+    `v_d = |I|/(n·e·A) | I = ${I.toFixed(3)} A`;
+
+  if (!labState.switchClosed) {
+    document.getElementById('hudMicroStatus').textContent = comps.includes('C')
+      ? `Khóa K NGẮT • Tụ bảo toàn Q = ${(labState.qCap * 1000).toFixed(2)} mC (U_C = ${vCap.toFixed(2)}V)`
+      : `Khóa K NGẮT • Mạch hở (I = 0 A)`;
+  } else if (labState.sourceType === 'DC' && comps.includes('C') && labState.capSteadyDC) {
+    document.getElementById('hudMicroStatus').textContent =
+      `Tụ ĐÃ NẠP ĐẦY (U_C = ${vCap.toFixed(2)}V) • Q = ${(labState.qCap * 1000).toFixed(2)} mC đứng yên`;
+  } else if (labState.sourceType === 'DC' && comps.includes('C') && Math.abs(I) > 1e-4) {
+    document.getElementById('hudMicroStatus').textContent =
+      `Đang nạp/xả tụ... U_C = ${vCap.toFixed(2)}V / ${V.toFixed(1)}V`;
+  } else {
+    document.getElementById('hudMicroStatus').textContent =
+      `Khóa K ĐÓNG • ${labState.sourceType === 'DC' ? 'Nguồn DC ổn định' : 'Nguồn AC ' + labState.freq + 'Hz'}`;
+  }
+
+  document.getElementById('mCurrent').textContent = `${I.toFixed(3)} A`;
+  document.getElementById('mDiDt').textContent = `${labState.diDt.toFixed(1)} A/s`;
+  document.getElementById('mChargeQ').textContent = `${(labState.qCap * 1000).toFixed(2)} mC`;
+  document.getElementById('mPower').textContent = `${P_res.toFixed(2)} W`;
+  document.getElementById('scopeTimeLabel').textContent = `t = ${(labState.simTime * 1000).toFixed(1)} ms`;
+
+  // Update Digital Multimeter (Voltmeter) Reading
+  updateVoltmeterLCD();
+
+  labState.scopeHistory.push({ v: V, i: I });
+  if (labState.scopeHistory.length > 260) labState.scopeHistory.shift();
+}
+
+function updateVoltmeterLCD() {
+  const redN = labState.probes.red.snappedNode;
+  const blkN = labState.probes.black.snappedNode;
+
+  document.getElementById('dmmPinStatus').textContent =
+    `${redN ? '🔴 ' + redN.id : '🔴 Tự do'} | ${blkN ? '⚫ ' + blkN.id : '⚫ Tự do'}`;
+  document.getElementById('dmmRedNode').textContent =
+    redN ? `V(${redN.id}): ${redN.voltage.toFixed(2)}V` : 'V(+): ---';
+  document.getElementById('dmmBlackNode').textContent =
+    blkN ? `V(${blkN.id}): ${blkN.voltage.toFixed(2)}V` : 'V(−): ---';
+
+  if (redN && blkN) {
+    const diff = redN.voltage - blkN.voltage;
+    labState.acHistory.push(diff);
+    if (labState.acHistory.length > 120) labState.acHistory.shift();
+
+    if (labState.dmmMode === 'DC') {
+      const sign = diff >= 0 ? '+' : '';
+      document.getElementById('dmmReading').textContent = `${sign}${diff.toFixed(3)} V`;
+    } else {
+      const sqSum = labState.acHistory.reduce((acc, v) => acc + v * v, 0);
+      const rms = Math.sqrt(sqSum / labState.acHistory.length);
+      document.getElementById('dmmReading').textContent = `${rms.toFixed(3)} V~`;
+    }
+  } else {
+    document.getElementById('dmmReading').textContent = '0.000 V';
+    labState.acHistory = [];
+  }
+}
+
+/* ---------------- RENDERING: MICROSCOPIC PHYSICS, EM FIELDS, SWITCH K & PROBES ---------------- */
+function drawArrow(ctx, x1, y1, x2, y2, color, lw = 2) {
+  const angle = Math.atan2(y2 - y1, x2 - x1);
+  const head = 7.5;
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = lw;
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - head * Math.cos(angle - Math.PI / 6), y2 - head * Math.sin(angle - Math.PI / 6));
+  ctx.lineTo(x2 - head * Math.cos(angle + Math.PI / 6), y2 - head * Math.sin(angle + Math.PI / 6));
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawComponentDetailed(ctx, type, cx, cy, valText, currentVal, voltageDrop, isVertical = false) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  if (isVertical) ctx.rotate(Math.PI / 2);
+
+  if (type === 'R') {
+    // 1. RESISTOR: Surface Charge Accumulation (+ on high potential end, - on low potential end)
+    // + Crystal Lattice Ions vibrating + Joule heating glow
+    const wBox = 86;
+    const hBox = 34;
+    const vNorm = Math.max(-1, Math.min(1, voltageDrop / 15));
+    const powerHeat = Math.min(1, (currentVal * currentVal * labState.R) / 25);
+
+    if (labState.showEMField && powerHeat > 0.01) {
+      const grad = ctx.createRadialGradient(0, 0, 6, 0, 0, 62);
+      grad.addColorStop(0, `rgba(249, 115, 22, ${0.42 * powerHeat})`);
+      grad.addColorStop(1, 'rgba(249, 115, 22, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(0, 0, 62, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Resistor body with thermal tint
+    ctx.fillStyle = `rgb(${18 + Math.round(110 * powerHeat)}, ${26 + Math.round(25 * powerHeat)}, ${45})`;
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.roundRect(-wBox / 2, -hBox / 2, wBox, hBox, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    // Microscopic Lattice Ions & Internal Electric Field E inside Resistor
+    if (labState.showEMField) {
+      // Crystal lattice positive ions vibrating due to thermal agitation
+      const vib = 1.5 + powerHeat * 3.5;
+      for (let gx = -26; gx <= 26; gx += 13) {
+        for (let gy = -8; gy <= 8; gy += 16) {
+          const jx = gx + Math.sin(labState.simTime * 60 + gx) * vib * 0.4;
+          const jy = gy + Math.cos(labState.simTime * 55 + gy) * vib * 0.4;
+          ctx.fillStyle = 'rgba(251, 146, 60, 0.55)';
+          ctx.beginPath();
+          ctx.arc(jx, jy, 2.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Surface charge rings accumulated at left & right terminals of Resistor!
+      const chargeCount = Math.min(5, Math.ceil(Math.abs(vNorm) * 5));
+      if (chargeCount > 0) {
+        const leftIsPlus = voltageDrop >= 0;
+        for (let k = 0; k < chargeCount; k++) {
+          const oy = -12 + (k * 24) / Math.max(1, chargeCount - 1 || 1);
+          // Left terminal surface charge
+          ctx.fillStyle = leftIsPlus ? '#fb7185' : '#22d3ee';
+          ctx.font = 'bold 11px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(leftIsPlus ? '+' : '−', -wBox / 2 - 7, oy + 3);
+          // Right terminal surface charge
+          ctx.fillStyle = leftIsPlus ? '#22d3ee' : '#fb7185';
+          ctx.fillText(leftIsPlus ? '−' : '+', wBox / 2 + 7, oy + 3);
+        }
+        // Internal E-field arrow driven by surface charge gradient
+        const dir = voltageDrop >= 0 ? 1 : -1;
+        drawArrow(ctx, -22 * dir, 0, 22 * dir, 0, '#f43f5e', 2.2);
+        ctx.fillStyle = '#fda4af';
+        ctx.font = 'bold 10px sans-serif';
+        ctx.fillText('E_trong (tích tụ mặt)', 0, -hBox / 2 - 7);
+      }
+    } else {
+      // Classic zig-zag line when micro view is toggled off
+      ctx.strokeStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.moveTo(-34, 0);
+      [-24, -14, -4, 6, 16, 26].forEach((px, idx) => ctx.lineTo(px, idx % 2 === 0 ? -9 : 9));
+      ctx.lineTo(34, 0);
+      ctx.stroke();
+    }
+  } else if (type === 'L') {
+    // 2. INDUCTOR: Magnetic Field B + Induced Eddy/Vortex Electric Field E_xoay opposing di/dt!
+    const wCoil = 92;
+    const magB = Math.min(1, Math.abs(currentVal) / 1.4);
+    const magDiDt = Math.min(1, Math.abs(labState.diDt) / 35);
+
+    if (labState.showEMField) {
+      // Magnetic Field B flux lines through solenoid core
+      if (magB > 0.02) {
+        const ry = 24 + magB * 30;
+        const grad = ctx.createRadialGradient(0, 0, 5, 0, 0, wCoil * 0.75);
+        grad.addColorStop(0, 'rgba(168, 85, 247, 0.36)');
+        grad.addColorStop(1, 'rgba(168, 85, 247, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, wCoil * 0.72, ry + 14, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(216, 180, 254, 0.75)';
+        ctx.lineWidth = 1.3;
+        ctx.setLineDash([4, 3]);
+        for (let k = 1; k <= 2; k++) {
+          ctx.beginPath();
+          ctx.ellipse(0, 0, wCoil * (0.58 + k * 0.12), ry * (0.52 * k), 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.setLineDash([]);
+        const dirB = currentVal >= 0 ? 1 : -1;
+        drawArrow(ctx, -28 * dirB, -ry - 4, 28 * dirB, -ry - 4, '#d8b4fe', 1.8);
+        ctx.fillStyle = '#e9d5ff';
+        ctx.font = 'bold 10.5px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Từ trường B', 0, -ry - 11);
+      }
+
+      // Induced Vortex Electric Field (E_xoáy) when di/dt != 0 (Faraday-Lenz Law!)
+      if (magDiDt > 0.04) {
+        const opposeDir = labState.diDt >= 0 ? -1 : 1; // Opposes change in I!
+        ctx.strokeStyle = `rgba(250, 204, 21, ${0.45 + magDiDt * 0.55})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 24, 34, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Arrow showing E_xoay braking the electrons / opposing di/dt
+        drawArrow(ctx, -22 * opposeDir, 24, 22 * opposeDir, 24, '#facc15', 2.2);
+        ctx.fillStyle = '#fef08a';
+        ctx.font = 'bold 10px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('E_xoáy cản ΔI', 0, 48);
+      }
+    }
+
+    // Inductor Windings
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(-wCoil / 2, -14, wCoil, 28);
+    ctx.strokeStyle = '#c084fc';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (let i = 0; i < 5; i++) {
+      ctx.arc(-34 + i * 17, 0, 8.5, Math.PI, 0, false);
+    }
+    ctx.stroke();
+  } else if (type === 'C') {
+    // 3. CAPACITOR: Plate Charge Accumulation (+ / -) & Dielectric Dipoles (ε_r)!
+    const C_eff = getEffectiveC();
+    const vCap = labState.qCap / C_eff;
+    // Plate gap scales visually with plateDistMM (0.5mm to 2.5mm -> 28px to 54px)
+    const plateGap = Math.round(22 + labState.plateDistMM * 13);
+    const plateH = 58;
+
+    // Dielectric slab between plates
+    const dielColors = {
+      '1': 'rgba(148, 163, 184, 0.08)',
+      '3.5': 'rgba(250, 204, 21, 0.18)',
+      '7': 'rgba(56, 189, 248, 0.22)',
+      '25': 'rgba(16, 185, 129, 0.28)'
+    };
+    ctx.fillStyle = dielColors[String(labState.epsR)] || 'rgba(52, 211, 153, 0.18)';
+    ctx.fillRect(-plateGap / 2 + 3, -plateH / 2 + 2, plateGap - 6, plateH - 4);
+
+    // Metal Plates
+    ctx.strokeStyle = '#34d399';
+    ctx.lineWidth = 4.5;
+    ctx.beginPath();
+    ctx.moveTo(-plateGap / 2, -plateH / 2); ctx.lineTo(-plateGap / 2, plateH / 2);
+    ctx.moveTo(plateGap / 2, -plateH / 2); ctx.lineTo(plateGap / 2, plateH / 2);
+    ctx.stroke();
+
+    // Charge Accumulation & Polarized Dielectric Dipoles
+    if (labState.showEMField) {
+      // Number of visible charges scales smoothly with Q = C_eff * V_cap (up to 8 charges per plate)
+      const qMillicoulomb = Math.abs(labState.qCap) * 1000; // mC
+      const numCharges = qMillicoulomb < 0.02 ? 0 : Math.min(8, Math.max(1, Math.round(qMillicoulomb / 1.2)));
+      const leftPos = labState.qCap >= 0;
+
+      if (numCharges > 0) {
+        for (let k = 0; k < numCharges; k++) {
+          const py = numCharges === 1 ? 0 : (-23 + (k * 46) / (numCharges - 1));
+          // Left plate free charges
+          ctx.fillStyle = leftPos ? '#fb7185' : '#22d3ee';
+          ctx.font = 'bold 12px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(leftPos ? '+' : '−', -plateGap / 2 - 8, py + 4);
+          // Right plate free charges
+          ctx.fillStyle = leftPos ? '#22d3ee' : '#fb7185';
+          ctx.fillText(leftPos ? '−' : '+', plateGap / 2 + 8, py + 4);
+        }
+
+        // Uniform Electric field E = V_cap / d & Polarized Dielectric Dipoles (+-)
+        const dirE = leftPos ? 1 : -1;
+        const arrowHalf = Math.max(8, plateGap / 2 - 6);
+        for (let dy = -16; dy <= 16; dy += 16) {
+          drawArrow(ctx, -arrowHalf * dirE, dy, arrowHalf * dirE, dy, 'rgba(244, 63, 94, 0.65)', 1.5);
+          // Draw dielectric dipoles only when epsR > 1 (non-vacuum)
+          if (labState.epsR > 1.0) {
+            ctx.fillStyle = '#0f172a';
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.roundRect(-8, dy - 4.5, 16, 9, 4);
+            ctx.fill();
+            ctx.stroke();
+            ctx.font = 'bold 8.5px monospace';
+            ctx.fillStyle = leftPos ? '#22d3ee' : '#fb7185';
+            ctx.fillText(leftPos ? '−' : '+', -4, dy + 3);
+            ctx.fillStyle = leftPos ? '#fb7185' : '#22d3ee';
+            ctx.fillText(leftPos ? '+' : '−', 4, dy + 3);
+          }
+        }
+        ctx.fillStyle = '#fda4af';
+        ctx.font = 'bold 10px sans-serif';
+        ctx.fillText(`E = ${(Math.abs(vCap) / labState.plateDistMM).toFixed(1)} V/mm | εᵣ=${labState.epsR}`, 0, -plateH / 2 - 8);
+      }
+    }
+  }
+
+  // Component Value Text
+  ctx.save();
+  if (isVertical) ctx.rotate(-Math.PI / 2);
+  ctx.fillStyle = '#f8fafc';
+  ctx.font = 'bold 11.5px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(valText, 0, isVertical ? 44 : 38);
+  ctx.restore();
+
+  ctx.restore();
+}
+
+function drawPathParticles(ctx, points, currentVal) {
+  let segs = [];
+  let totalLen = 0;
+  for (let i = 0; i < points.length - 1; i++) {
+    const dx = points[i + 1].x - points[i].x;
+    const dy = points[i + 1].y - points[i].y;
+    const len = Math.hypot(dx, dy);
+    segs.push({ p1: points[i], p2: points[i + 1], len, dx, dy });
+    totalLen += len;
+  }
+  if (totalLen < 1) return;
+
+  const getPointAt = (dist) => {
+    let d = ((dist % totalLen) + totalLen) % totalLen;
+    for (const s of segs) {
+      if (d <= s.len) {
+        const r = d / s.len;
+        return {
+          x: s.p1.x + s.dx * r,
+          y: s.p1.y + s.dy * r,
+          angle: Math.atan2(s.dy, s.dx)
+        };
+      }
+      d -= s.len;
+    }
+    return { x: points[0].x, y: points[0].y, angle: 0 };
+  };
+
+  // 1. Electric Field E along conductor
+  if (labState.showEMField && Math.abs(currentVal) > 0.01) {
+    const dir = currentVal >= 0 ? 1 : -1;
+    for (let d = 50; d < totalLen - 35; d += 120) {
+      const pt = getPointAt(d);
+      drawArrow(
+        ctx,
+        pt.x - Math.cos(pt.angle) * 12 * dir,
+        pt.y - Math.sin(pt.angle) * 12 * dir,
+        pt.x + Math.cos(pt.angle) * 12 * dir,
+        pt.y + Math.sin(pt.angle) * 12 * dir,
+        'rgba(244, 63, 94, 0.6)',
+        1.6
+      );
+    }
+  }
+
+  // 2. Conventional Current Arrows I (+ to -)
+  if (labState.showCurrent && Math.abs(currentVal) > 0.005) {
+    const spacing = 90;
+    const dir = currentVal >= 0 ? 1 : -1;
+    for (let d = 0; d < totalLen; d += spacing) {
+      const pt = getPointAt(d + labState.iPhase);
+      drawArrow(
+        ctx,
+        pt.x - Math.cos(pt.angle) * 7 * dir,
+        pt.y - Math.sin(pt.angle) * 7 * dir,
+        pt.x + Math.cos(pt.angle) * 7 * dir,
+        pt.y + Math.sin(pt.angle) * 7 * dir,
+        '#f59e0b',
+        2.2
+      );
+    }
+  }
+
+  // 3. Free Electrons e- (- to +, strictly opposite to I)
+  if (labState.showElectrons) {
+    const spacing = 36;
+    for (let d = 0; d < totalLen; d += spacing) {
+      const pt = getPointAt(d + labState.ePhase);
+      ctx.fillStyle = '#083344';
+      ctx.strokeStyle = '#22d3ee';
+      ctx.lineWidth = 1.7;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#a5f3fc';
+      ctx.font = 'bold 9.5px monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('−', pt.x, pt.y + 0.5);
+    }
+  }
+}
+
+function drawSwitchK(ctx, sx, sy) {
+  labState.switchRect = { x: sx, y: sy, w: 64, h: 36 };
+  ctx.save();
+  ctx.translate(sx, sy);
+
+  // Clear wire gap behind switch
+  ctx.fillStyle = '#070c17';
+  ctx.fillRect(-24, -18, 48, 36);
+
+  // Two terminal contacts
+  ctx.fillStyle = '#eab308';
+  ctx.beginPath();
+  ctx.arc(-20, 0, 4.5, 0, Math.PI * 2);
+  ctx.arc(20, 0, 4.5, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Knife blade
+  ctx.strokeStyle = labState.switchClosed ? '#10b981' : '#ef4444';
+  ctx.lineWidth = 3.5;
+  ctx.beginPath();
+  ctx.moveTo(-20, 0);
+  if (labState.switchClosed) {
+    ctx.lineTo(20, 0);
+  } else {
+    ctx.lineTo(15, -20);
+  }
+  ctx.stroke();
+
+  ctx.fillStyle = labState.switchClosed ? '#6ee7b7' : '#fca5a5';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(labState.switchClosed ? 'Khóa K (Đóng)' : 'Khóa K (Ngắt)', 0, -25);
+
+  ctx.restore();
+}
+
+function drawVoltmeterProbes(ctx) {
+  const w = simCanvas.width;
+  // Draw circuit test nodes so user sees exact touchpoints
+  labState.nodes.forEach(n => {
+    ctx.fillStyle = 'rgba(234, 179, 8, 0.25)';
+    ctx.strokeStyle = '#eab308';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  });
+
+  // Draw Red (+) and Black (-) probes with flexible leads from top-right DMM dock
+  const specs = [
+    { key: 'red', color: '#ef4444', tipColor: '#fca5a5', label: '+', anchorX: w - 85, anchorY: 0 },
+    { key: 'black', color: '#334155', tipColor: '#cbd5e1', label: '−', anchorX: w - 35, anchorY: 0 }
+  ];
+
+  specs.forEach(sp => {
+    const pr = labState.probes[sp.key];
+    // Flexible curved lead wire
+    ctx.strokeStyle = sp.color;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(sp.anchorX, sp.anchorY);
+    ctx.bezierCurveTo(sp.anchorX, pr.y - 60, pr.x + 35, pr.y - 50, pr.x + 14, pr.y - 24);
+    ctx.stroke();
+
+    // Probe handle
+    ctx.save();
+    ctx.translate(pr.x, pr.y);
+    ctx.rotate(-0.45);
+    // Needle tip at (0,0)
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, -14);
+    ctx.stroke();
+
+    // Insulated grip body
+    ctx.fillStyle = sp.color;
+    ctx.strokeStyle = '#f8fafc';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.roundRect(-6, -42, 12, 28, 4);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 11px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(sp.label, 0, -24);
+    ctx.restore();
+  });
+}
+
+function renderLabCanvas() {
+  const w = simCanvas.width;
+  const h = simCanvas.height;
+  sctx.clearRect(0, 0, w, h);
+
+  // Grid
+  sctx.strokeStyle = 'rgba(30, 41, 59, 0.5)';
+  sctx.lineWidth = 1;
+  for (let x = 0; x < w; x += 32) {
+    sctx.beginPath(); sctx.moveTo(x, 0); sctx.lineTo(x, h); sctx.stroke();
+  }
+  for (let y = 0; y < h; y += 32) {
+    sctx.beginPath(); sctx.moveTo(0, y); sctx.lineTo(w, y); sctx.stroke();
+  }
+
+  const left = Math.max(105, w * 0.16);
+  const right = Math.min(w - 105, w * 0.84);
+  const top = Math.max(95, h * 0.24);
+  const bottom = Math.min(h - 155, h * 0.68);
+  const midY = (top + bottom) / 2;
+
+  const comps = getActiveComponentList();
+  const topo = getTopology();
+  const C_eff = getEffectiveC();
+
+  // Compute nodal potentials (reference: bottom wire = 0V)
+  const vSrc = labState.vSourceInst;
+  const vCap = labState.qCap / C_eff;
+  const vR = labState.iTotal * labState.R;
+  const vAfterSwitch = labState.switchClosed ? vSrc : (topo === 'series' && comps.includes('C') ? vCap : 0);
+
+  // Populate interactive test nodes for Voltmeter
+  labState.nodes = [
+    { id: 'N1 (+Nguồn)', x: left, y: top, voltage: vSrc },
+    { id: 'N2 (Sau K)', x: left + 125, y: top, voltage: vAfterSwitch },
+    { id: 'N3 (Đất 0V)', x: left, y: bottom, voltage: 0 }
+  ];
+
+  // Draw wires
+  sctx.strokeStyle = '#475569';
+  sctx.lineWidth = 6;
+  sctx.lineCap = 'round';
+  sctx.lineJoin = 'round';
+
+  if (topo === 'series') {
+    const loopPts = [
+      { x: left, y: top },
+      { x: right, y: top },
+      { x: right, y: bottom },
+      { x: left, y: bottom },
+      { x: left, y: top }
+    ];
+    sctx.beginPath();
+    loopPts.forEach((p, i) => i === 0 ? sctx.moveTo(p.x, p.y) : sctx.lineTo(p.x, p.y));
+    sctx.stroke();
+
+    if (labState.switchClosed || Math.abs(labState.iTotal) > 0.002) {
+      drawPathParticles(sctx, loopPts, labState.iTotal);
+    }
+
+    // Place components after Switch K (from left + 150 to right)
+    const startX = left + 155;
+    let runningV = vAfterSwitch;
+    comps.forEach((c, idx) => {
+      const frac = (idx + 1) / (comps.length + 1);
+      const cx = startX + (right - startX) * frac;
+      let drop = 0;
+      if (c === 'R') drop = vR;
+      else if (c === 'C') drop = vCap;
+      else if (c === 'L') drop = labState.L * labState.diDt;
+
+      const label = c === 'R' ? `R = ${labState.R}Ω`
+        : c === 'L' ? `L = ${(labState.L * 1000).toFixed(0)}mH`
+        : `C = ${(C_eff * 1e6).toFixed(0)}µF`;
+      drawComponentDetailed(sctx, c, cx, top, label, labState.iTotal, drop, false);
+
+      runningV -= drop;
+      labState.nodes.push({
+        id: `N${4 + idx} (Sau ${c})`,
+        x: Math.min(right, cx + 52),
+        y: top,
+        voltage: runningV
+      });
+    });
+  } else if (topo === 'parallel') {
+    const startX = left + 155;
+    const branchXs = comps.map((_, idx) => startX + ((right - startX) * (idx + 1)) / (comps.length + 1));
+    const maxBx = branchXs[branchXs.length - 1];
+
+    sctx.beginPath();
+    sctx.moveTo(left, bottom);
+    sctx.lineTo(left, top);
+    sctx.lineTo(maxBx, top);
+    sctx.moveTo(left, bottom);
+    sctx.lineTo(maxBx, bottom);
+    sctx.stroke();
+
+    branchXs.forEach((bx, idx) => {
+      sctx.beginPath();
+      sctx.moveTo(bx, top);
+      sctx.lineTo(bx, bottom);
+      sctx.stroke();
+
+      const ib = idx === 0 ? labState.iBranch1 : (idx === 1 ? labState.iBranch2 : labState.iBranch3);
+      drawPathParticles(sctx, [{ x: bx, y: top }, { x: bx, y: bottom }], ib);
+
+      const c = comps[idx];
+      const label = c === 'R' ? `R=${labState.R}Ω`
+        : c === 'L' ? `L=${(labState.L * 1000).toFixed(0)}mH`
+        : `C=${(C_eff * 1e6).toFixed(0)}µF`;
+      drawComponentDetailed(sctx, c, bx, midY, label, ib, vAfterSwitch, true);
+
+      labState.nodes.push({ id: `Nhánh ${c} (+)`, x: bx, y: top, voltage: vAfterSwitch });
+      labState.nodes.push({ id: `Nhánh ${c} (−)`, x: bx, y: bottom, voltage: 0 });
+    });
+
+    if (labState.switchClosed) {
+      drawPathParticles(sctx, [{ x: left, y: bottom }, { x: left, y: top }, { x: maxBx, y: top }], labState.iTotal);
+    }
+  } else {
+    // Mixed: R series with (L // C)
+    const bx1 = left + (right - left) * 0.65;
+    const bx2 = right;
+    sctx.beginPath();
+    sctx.moveTo(left, bottom);
+    sctx.lineTo(left, top);
+    sctx.lineTo(bx2, top);
+    sctx.lineTo(bx2, bottom);
+    sctx.lineTo(left, bottom);
+    sctx.moveTo(bx1, top);
+    sctx.lineTo(bx1, bottom);
+    sctx.stroke();
+
+    if (labState.switchClosed) {
+      drawPathParticles(sctx, [{ x: left, y: bottom }, { x: left, y: top }, { x: bx1, y: top }], labState.iTotal);
+    }
+    drawPathParticles(sctx, [{ x: bx1, y: top }, { x: bx1, y: bottom }], labState.iBranch1);
+    drawPathParticles(sctx, [{ x: bx1, y: top }, { x: bx2, y: top }, { x: bx2, y: bottom }, { x: bx1, y: bottom }], labState.iBranch2);
+
+    drawComponentDetailed(sctx, 'R', (left + 135 + bx1) / 2, top, `R = ${labState.R}Ω`, labState.iTotal, vR, false);
+    drawComponentDetailed(sctx, 'L', bx1, midY, `L = ${(labState.L * 1000).toFixed(0)}mH`, labState.iBranch1, vCap, true);
+    drawComponentDetailed(sctx, 'C', bx2, midY, `C = ${(C_eff * 1e6).toFixed(0)}µF`, labState.iBranch2, vCap, true);
+
+    labState.nodes.push({ id: 'N4 (Nút L//C)', x: bx1, y: top, voltage: vCap });
+    labState.nodes.push({ id: 'N5 (Đất L//C)', x: bx1, y: bottom, voltage: 0 });
+  }
+
+  // Draw Switch K on top-left main branch
+  drawSwitchK(sctx, left + 72, top);
+
+  // Draw Power Source on left vertical wire
+  sctx.save();
+  sctx.translate(left, midY);
+  sctx.fillStyle = '#0f172a';
+  sctx.strokeStyle = labState.sourceType === 'DC' ? '#10b981' : '#f43f5e';
+  sctx.lineWidth = 3.2;
+  sctx.beginPath();
+  sctx.arc(0, 0, 24, 0, Math.PI * 2);
+  sctx.fill();
+  sctx.stroke();
+
+  sctx.font = 'bold 14px sans-serif';
+  sctx.textAlign = 'center';
+  sctx.textBaseline = 'middle';
+
+  const pol = labState.vSourceInst >= 0 ? 1 : -1;
+  if (labState.sourceType === 'DC') {
+    sctx.fillStyle = '#34d399';
+    sctx.fillText('+', 0, -10);
+    sctx.fillStyle = '#22d3ee';
+    sctx.fillText('−', 0, 11);
+  } else {
+    sctx.fillStyle = '#fda4af';
+    sctx.fillText('~', 0, 0);
+    sctx.font = 'bold 11px sans-serif';
+    sctx.fillText(pol >= 0 ? '+' : '−', 0, -15);
+    sctx.fillText(pol >= 0 ? '−' : '+', 0, 15);
+  }
+
+  sctx.fillStyle = '#e2e8f0';
+  sctx.font = 'bold 11.5px sans-serif';
+  sctx.textAlign = 'right';
+  sctx.fillText(`${labState.sourceType}: ${labState.vSourceInst.toFixed(1)}V`, -30, 0);
+  sctx.restore();
+
+  // Keep snapped probes locked to updated node positions
+  ['red', 'black'].forEach(color => {
+    const pr = labState.probes[color];
+    if (pr.snappedNode) {
+      const updated = labState.nodes.find(n => n.id === pr.snappedNode.id);
+      if (updated) {
+        pr.snappedNode = updated;
+        pr.x = updated.x;
+        pr.y = updated.y;
+      }
+    }
+  });
+
+  // Draw Voltmeter Probes on top of everything
+  drawVoltmeterProbes(sctx);
+}
+
+function renderMiniScope() {
+  const w = miniScope.width;
+  const h = miniScope.height;
+  mctx.clearRect(0, 0, w, h);
+
+  const midY = h / 2;
+  mctx.strokeStyle = '#1e293b';
+  mctx.beginPath();
+  mctx.moveTo(0, midY);
+  mctx.lineTo(w, midY);
+  mctx.stroke();
+
+  const hist = labState.scopeHistory;
+  if (hist.length < 2) return;
+
+  let maxV = Math.max(5, labState.V * 1.15);
+  let maxI = 0.5;
+  hist.forEach(p => { if (Math.abs(p.i) > maxI) maxI = Math.abs(p.i) * 1.2; });
+
+  mctx.strokeStyle = '#38bdf8';
+  mctx.lineWidth = 1.8;
+  mctx.beginPath();
+  hist.forEach((p, idx) => {
+    const x = (idx / 260) * w;
+    const y = midY - (p.v / maxV) * (midY - 8);
+    idx === 0 ? mctx.moveTo(x, y) : mctx.lineTo(x, y);
+  });
+  mctx.stroke();
+
+  mctx.strokeStyle = '#f59e0b';
+  mctx.lineWidth = 1.8;
+  mctx.beginPath();
+  hist.forEach((p, idx) => {
+    const x = (idx / 260) * w;
+    const y = midY - (p.i / maxI) * (midY - 8);
+    idx === 0 ? mctx.moveTo(x, y) : mctx.lineTo(x, y);
+  });
+  mctx.stroke();
+}
+
+/* ---------------- MAIN ANIMATION LOOP ---------------- */
+function animateLab() {
+  if (document.getElementById('labScreen').classList.contains('active')) {
+    if (!labState.paused) {
+      const dtFrame = 0.002 * labState.timeSpeed;
+      stepPhysics(dtFrame);
+
+      // Visual particle speed strictly proportional to instantaneous current iTotal (stops completely when iTotal === 0!)
+      const rawSpeed = Math.abs(labState.iTotal) < 1e-5
+        ? 0
+        : Math.max(-4.5, Math.min(4.5, labState.iTotal * 1.8)) * labState.timeSpeed;
+      labState.iPhase += rawSpeed;   // Conventional current I: + to -
+      labState.ePhase -= rawSpeed;   // Free electrons e-: - to + (strictly opposite!)
+
+      updateMetersAndHUD();
+    }
+    renderLabCanvas();
+    renderMiniScope();
+  }
+  requestAnimationFrame(animateLab);
+}
+
+// Initialize
+setLabMode('single_r');
+animateLab();
+</script>
+</body>
+</html>
