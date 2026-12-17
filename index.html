@@ -1,475 +1,2142 @@
-<!-- ... existing code ... -->
-    .svg-box {
-      background: #090f1d;
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ElectroLab Studio — Lý Thuyết, 50 Bài Tập & Mô Phỏng Mạch Điện</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="window._katexReady = true; flushMathQueue();"></script>
+  <style>
+    :root {
+      --bg-deep: #060b14;
+      --bg-surface: #0f172a;
+      --bg-card: #162033;
+      --border: #26354d;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --electron: #22d3ee;
+      --current: #f59e0b;
+      --field-e: #f43f5e;
+      --field-b: #a855f7;
+      --success: #10b981;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-deep);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .screen { display: none; min-height: 100vh; width: 100%; }
+    .screen.active { display: flex; flex-direction: column; }
+
+    /* Landing */
+    #landingScreen {
+      position: relative;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 32px 20px;
+      background:
+        radial-gradient(circle at 20% 25%, rgba(56, 189, 248, 0.14), transparent 40%),
+        radial-gradient(circle at 80% 75%, rgba(168, 85, 247, 0.14), transparent 40%),
+        var(--bg-deep);
+    }
+
+    .hero-content {
+      max-width: 820px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .sci-badge {
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .hero-title {
+      font-size: clamp(2.2rem, 5vw, 3.5rem);
+      font-weight: 800;
+      background: linear-gradient(135deg, #ffffff 0%, #93c5fd 50%, #c084fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-sub {
+      color: var(--text-muted);
+      max-width: 680px;
+      line-height: 1.65;
+    }
+
+    .btn-start {
+      margin-top: 8px;
+      padding: 15px 40px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #060b14;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.35);
+    }
+
+    /* Topbar */
+    .topbar {
+      height: 54px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .brand-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .brand-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent), var(--field-b));
+      display: grid;
+      place-items: center;
+      color: #060b14;
+      font-weight: 900;
+    }
+
+    .btn-nav {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-nav:hover { border-color: var(--accent); }
+
+    /* Hub */
+    .hub-container {
+      max-width: 1080px;
+      margin: auto;
+      padding: 36px 20px;
+      width: 100%;
+    }
+
+    .hub-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 20px;
+      margin-top: 24px;
+    }
+
+    .mode-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.2s, transform 0.15s;
+    }
+
+    .mode-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .mode-card p { color: var(--text-muted); font-size: 13.5px; line-height: 1.55; }
+
+    /* Theory */
+    .theory-wrapper {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 24px 20px 60px;
+      width: 100%;
+    }
+
+    .tier-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .tier-btn {
+      padding: 8px 14px;
+      border-radius: 9px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .tier-btn.active {
+      border-color: var(--accent);
+      color: #fff;
+      background: rgba(56, 189, 248, 0.16);
+    }
+
+    .theory-content-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 26px;
+      line-height: 1.72;
+    }
+
+    .theory-content-box h3 { color: var(--accent); margin: 22px 0 10px; font-size: 18px; }
+    .theory-content-box h3:first-child { margin-top: 0; }
+    .theory-content-box h4 { color: #e2e8f0; margin: 16px 0 8px; font-size: 15.5px; }
+    .theory-content-box p { margin-bottom: 10px; color: #e2e8f0; }
+    .theory-content-box ul, .theory-content-box ol { margin: 8px 0 14px 22px; color: #cbd5e1; }
+    .theory-content-box li { margin-bottom: 5px; }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 18px;
+      font-size: 13px;
+    }
+    .data-table th, .data-table td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    .data-table th { background: var(--bg-card); color: var(--accent); font-weight: 700; }
+    .data-table tr:nth-child(even) td { background: rgba(15, 23, 42, 0.55); }
+
+    .callout-box {
+      background: var(--bg-card);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin: 14px 0;
+    }
+
+    .spice-block {
+      background: #050911;
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 14px;
-      margin: 12px 0;
-      text-align: center;
+      font-family: 'Fira Code', monospace;
+      font-size: 12px;
+      color: #a5f3fc;
       overflow-x: auto;
+      white-space: pre;
+      margin: 10px 0 16px;
+      position: relative;
     }
 
-    /* ================= 3B. PRACTICE SCREEN (50 PROBLEMS) ================= */
+    /* Practice Screen */
     .practice-wrapper {
-      max-width: 1180px;
+      max-width: 1040px;
       margin: 0 auto;
-      padding: 24px 20px 64px;
+      padding: 22px 20px 64px;
       width: 100%;
     }
+
     .practice-toolbar {
       background: var(--bg-surface);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .practice-top-row {
+      padding: 14px 16px;
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
       align-items: center;
       justify-content: space-between;
+      margin-bottom: 18px;
     }
-    .search-input {
-      flex: 1;
-      min-width: 220px;
-      background: #090f1d;
-      border: 1px solid var(--border);
-      color: var(--text-main);
-      padding: 9px 14px;
-      border-radius: 9px;
-      font-size: 13.5px;
-      outline: none;
-    }
-    .search-input:focus { border-color: var(--accent); }
-    .progress-wrap {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 13px;
-      font-weight: 700;
-      color: #6ee7b7;
-    }
-    .progress-bar-bg {
-      width: 140px;
-      height: 8px;
-      background: #1e293b;
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    .progress-bar-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #10b981, #38bdf8);
-      transition: width 0.25s ease;
-    }
-    .filter-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-    }
-    .p-chip {
+
+    .group-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .group-pill {
       padding: 6px 12px;
       border-radius: 8px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
       font-size: 12px;
       font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
       cursor: pointer;
-      transition: 0.15s;
     }
-    .p-chip:hover { color: var(--text-main); border-color: var(--accent); }
-    .p-chip.active {
-      background: rgba(56, 189, 248, 0.2);
+    .group-pill.active {
       border-color: var(--accent);
-      color: #ffffff;
+      background: rgba(56, 189, 248, 0.16);
+      color: #fff;
     }
-    .problem-list {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .problem-card {
+
+    .q-card {
       background: var(--bg-surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px 20px;
-      transition: border-color 0.2s;
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 12px;
     }
-    .problem-card.done {
-      border-color: rgba(16, 185, 129, 0.55);
-      background: linear-gradient(180deg, rgba(16, 185, 129, 0.05), var(--bg-surface));
-    }
-    .problem-head {
+    .q-card.done { border-color: rgba(16, 185, 129, 0.5); }
+
+    .q-header {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
-    .problem-badge {
-      font-size: 11.5px;
+
+    .q-badge {
+      font-size: 11px;
       font-weight: 700;
       padding: 3px 9px;
-      border-radius: 6px;
-      background: rgba(56, 189, 248, 0.14);
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
       color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.35);
     }
-    .problem-body {
-      color: #e2e8f0;
-      font-size: 14.5px;
-      line-height: 1.7;
-      margin-bottom: 12px;
+
+    .q-actions { display: flex; gap: 6px; }
+    .btn-mini {
+      padding: 4px 10px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      cursor: pointer;
     }
-    .problem-actions {
+    .btn-mini.done-btn.is-done {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: var(--success);
+      color: #6ee7b7;
+    }
+
+    .q-prompt { color: #f8fafc; font-size: 14.5px; line-height: 1.65; }
+    .q-solution {
+      display: none;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      color: #cbd5e1;
+      font-size: 13.8px;
+      line-height: 1.65;
+    }
+    .q-solution.open { display: block; }
+
+    /* Lab */
+    #labScreen { height: 100vh; overflow: hidden; }
+
+    .lab-layout {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 265px 1fr 315px;
+      overflow: hidden;
+    }
+
+    .lab-sidebar-left, .lab-sidebar-right {
+      background: var(--bg-surface);
+      padding: 12px;
+      overflow-y: auto;
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
       gap: 10px;
+    }
+
+    .lab-sidebar-left { border-right: 1px solid var(--border); }
+    .lab-sidebar-right { border-left: 1px solid var(--border); }
+
+    .panel-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px;
+    }
+
+    .panel-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
       align-items: center;
       justify-content: space-between;
     }
-    .btn-sol {
-      padding: 6px 13px;
-      border-radius: 8px;
-      background: rgba(129, 140, 248, 0.16);
-      border: 1px solid rgba(129, 140, 248, 0.45);
-      color: #c7d2fe;
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn-sol:hover { background: rgba(129, 140, 248, 0.28); }
-    .done-label {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 12.5px;
-      color: #94a3b8;
-      cursor: pointer;
-      user-select: none;
-    }
-    .done-label input { accent-color: #10b981; width: 15px; height: 15px; cursor: pointer; }
-    .solution-box {
-      display: none;
-      margin-top: 12px;
-      padding: 14px 16px;
-      background: #090f1d;
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      border-left: 3.5px solid #10b981;
-      border-radius: 9px;
-      color: #cbd5e1;
-      font-size: 14px;
-      line-height: 1.75;
-      overflow-x: auto;
-    }
-    .solution-box.open { display: block; }
 
-    /* ================= 4. SIMULATION LAB ================= */
-<!-- ... existing code ... -->
-    <div class="hub-grid">
-      <div class="mode-card" onclick="goScreen('theoryScreen')">
-        <div class="mode-icon">📘</div>
-        <h3>1. Lý Thuyết Điện Trở (4 Tầng)</h3>
-        <p>Đầy đủ mục 1.1 → 1.19 từ giáo trình Chương 1: vật lý vi mô Drude, bảng vật liệu, mã màu IEC, SVG ký hiệu, WCA, Kelvin 4 dây, SRF, nhiễu 1/f & Johnson-Nyquist, mô hình SPICE và ma trận pháp y linh kiện.</p>
-        <div class="mode-tags">
-          <span class="tag">Lazy-render theo Tab</span>
-          <span class="tag">KaTeX chuẩn xác</span>
-          <span class="tag">SVG sắc nét</span>
-        </div>
-      </div>
-      <div class="mode-card" onclick="goScreen('practiceScreen')">
-        <div class="mode-icon">📝</div>
-        <h3>2. Ngân Hàng 50 Bài Tập Cơ Bản</h3>
-        <p>Trọn bộ 50 bài tập tự luận Chương 1 (Mức Cơ Bản) chia làm 5 nhóm chủ đề. Có tìm kiếm, lọc theo nhóm, ẩn/hiện lời giải từng câu với KaTeX lazy-render và lưu tiến độ đã làm.</p>
-        <div class="mode-tags">
-          <span class="tag">50 câu tự luận</span>
-          <span class="tag">Lời giải chi tiết</span>
-          <span class="tag">Lưu tiến độ</span>
-        </div>
-      </div>
-      <div class="mode-card" onclick="goScreen('labScreen')">
-        <div class="mode-icon">🔬</div>
-        <h3>3. Phòng Thí Nghiệm Mạch Điện</h3>
-        <p>Mô phỏng đơn linh kiện (R, L, C), 2 linh kiện và RLC nối tiếp/song song/hỗn hợp. Tích hợp Khóa K, điều khiển thời gian tuyệt đối (+0.2ms/+2ms), điện môi $\varepsilon_r$, tích tụ điện tích, từ trường $\vec{B}$, $\vec{E}_{\text{xoáy}}$ và Vôn kế số kéo thả 2 que đo.</p>
-        <div class="mode-tags">
-          <span class="tag">DC & AC</span>
-          <span class="tag">Vôn kế 2 que đo</span>
-          <span class="tag">Oscilloscope real-time</span>
-        </div>
-      </div>
-    </div>
-<!-- ... existing code ... -->
-  <header class="topbar">
-    <div class="brand-link" onclick="goScreen('hubScreen')">
-      <div class="brand-dot">📘</div>
-      <span>Giáo Trình Chương 1 — Điện Trở (Resistor)</span>
-    </div>
-    <div class="nav-pills">
-      <button class="btn-nav" onclick="goScreen('hubScreen')">Menu</button>
-      <button class="btn-nav" onclick="goScreen('practiceScreen')">📝 50 Bài Tập Cơ Bản</button>
-      <button class="btn-nav" onclick="goScreen('labScreen')">Mở Phòng Thí Nghiệm →</button>
-    </div>
-  </header>
-<!-- ... existing code ... -->
-    <div class="theory-content-box" id="theoryContent"></div>
+    .level-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      cursor: pointer;
+      margin-bottom: 5px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .level-btn.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.15);
+    }
+
+    .perm-select {
+      width: 100%;
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 7px 9px;
+      border-radius: 8px;
+      font-size: 12.5px;
+    }
+
+    .lab-center {
+      display: flex;
+      flex-direction: column;
+      background: #070c17;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .lab-top-controls {
+      background: rgba(15, 23, 42, 0.95);
+      border-bottom: 1px solid var(--border);
+      padding: 7px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 10;
+    }
+
+    .toggle-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .chip-toggle {
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .chip-toggle.on-dc { background: rgba(16, 185, 129, 0.18); border-color: #10b981; color: #6ee7b7; }
+    .chip-toggle.on-ac { background: rgba(244, 63, 94, 0.18); border-color: #f43f5e; color: #fda4af; }
+    .chip-toggle.on-e { background: rgba(34, 211, 238, 0.18); border-color: var(--electron); color: #a5f3fc; }
+    .chip-toggle.on-i { background: rgba(245, 158, 11, 0.18); border-color: var(--current); color: #fde68a; }
+    .chip-toggle.on-em { background: rgba(168, 85, 247, 0.22); border-color: var(--field-b); color: #e9d5ff; }
+    .chip-toggle.key-open { background: rgba(239, 68, 68, 0.2); border-color: #ef4444; color: #fca5a5; }
+
+    .canvas-stage { flex: 1; position: relative; width: 100%; height: 100%; }
+    #simCanvas { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+    #simCanvas:active { cursor: grabbing; }
+
+    .drift-hud {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      background: rgba(10, 16, 29, 0.92);
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      border-radius: 10px;
+      padding: 9px 12px;
+      pointer-events: none;
+      min-width: 245px;
+    }
+
+    .scope-hud {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      width: 280px;
+      height: 118px;
+      background: rgba(10, 16, 29, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #miniScope { flex: 1; width: 100%; background: #050911; border-radius: 6px; }
+
+    .slider-item { margin-bottom: 9px; }
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: #cbd5e1;
+      margin-bottom: 3px;
+    }
+    .slider-label span.val { color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; }
+    input[type="range"], select.mini-select {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    select.mini-select {
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 5px 8px;
+      border-radius: 7px;
+      font-size: 12px;
+    }
+
+    .meter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .meter-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      padding: 7px;
+      border-radius: 8px;
+    }
+    .meter-box small { display: block; font-size: 10px; color: var(--text-muted); }
+    .meter-box strong { font-size: 13px; font-variant-numeric: tabular-nums; }
+
+    @media (max-width: 1024px) {
+      .lab-layout { grid-template-columns: 1fr; overflow-y: auto; }
+      #labScreen { height: auto; overflow: auto; }
+      .canvas-stage { height: 480px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- LANDING -->
+<section id="landingScreen" class="screen active">
+  <div class="hero-content">
+    <div class="sci-badge">⚛ Phòng Thí Nghiệm Vật Lý Điện Tử & Điện Từ Trường</div>
+    <h1 class="hero-title">ElectroLab Studio</h1>
+    <p class="hero-sub">
+      Trọn bộ giáo trình Điện trở (4 tầng năng lực từ mục 1.1 đến 1.19, ví dụ, SPICE & pháp y),
+      50 bài tập tự luận Mức Cơ Bản có lời giải chi tiết, và mô phỏng mạch điện trực quan với vôn kế kéo thả 2 que đo.
+    </p>
+    <button class="btn-start" onclick="goScreen('hubScreen')">Bắt đầu →</button>
   </div>
 </section>
 
-<!-- ==================== 3B. PRACTICE SCREEN (50 BASIC PROBLEMS) ==================== -->
+<!-- HUB -->
+<section id="hubScreen" class="screen">
+  <header class="topbar">
+    <div class="brand-link" onclick="goScreen('landingScreen')">
+      <div class="brand-dot">⚡</div>
+      <span>ElectroLab Studio</span>
+    </div>
+    <button class="btn-nav" onclick="goScreen('landingScreen')">← Trang chủ</button>
+  </header>
+  <div class="hub-container">
+    <h2>Chọn Chế Độ Làm Việc</h2>
+    <div class="hub-grid">
+      <div class="mode-card" onclick="goScreen('theoryScreen')">
+        <h3>📘 1. Lý Thuyết Điện Trở (4 Tầng)</h3>
+        <p>Đầy đủ mục 1.1 – 1.19, bảng tra cứu vật liệu/mã màu/SMD/vỏ/pháp y, sơ đồ SVG, mã SPICE `.SUBCKT`, ví dụ và bài tập cuối chương.</p>
+      </div>
+      <div class="mode-card" onclick="goScreen('practiceScreen')">
+        <h3>📝 2. Ngân Hàng 50 Bài Tập Cơ Bản</h3>
+        <p>50 câu tự luận chia 5 nhóm chủ đề với bộ lọc, tìm kiếm, lưu tiến độ tự động và nút ẩn/hiện lời giải từng bước.</p>
+      </div>
+      <div class="mode-card" onclick="goScreen('labScreen')">
+        <h3>🔬 3. Phòng Thí Nghiệm Mạch Điện</h3>
+        <p>Điều khiển Khóa K, thời gian từng bước (ms), điện môi εr, xả tụ và vôn kế kéo thả 2 que đo chạm nút đo.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- THEORY -->
+<section id="theoryScreen" class="screen">
+  <header class="topbar">
+    <div class="brand-link" onclick="goScreen('hubScreen')">
+      <div class="brand-dot">📘</div>
+      <span>Lý Thuyết Điện Trở (Chương 1)</span>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn-nav" onclick="goScreen('practiceScreen')">📝 50 Bài Tập Cơ Bản</button>
+      <button class="btn-nav" onclick="goScreen('labScreen')">🔬 Phòng Thí Nghiệm</button>
+      <button class="btn-nav" onclick="goScreen('hubScreen')">Menu</button>
+    </div>
+  </header>
+  <div class="theory-wrapper">
+    <div class="tier-tabs">
+      <button class="tier-btn active" onclick="renderTheory(1, this)">Phần I: Cơ Bản (1.1–1.7)</button>
+      <button class="tier-btn" onclick="renderTheory(2, this)">Phần II: Nâng Cao 1 (1.8–1.11)</button>
+      <button class="tier-btn" onclick="renderTheory(3, this)">Phần III: Nâng Cao 2 (1.12–1.15)</button>
+      <button class="tier-btn" onclick="renderTheory(4, this)">Phần IV: Chuyên Gia & Bài Tập (1.16–1.19)</button>
+    </div>
+    <div class="theory-content-box" id="theoryBox"></div>
+  </div>
+</section>
+
+<!-- PRACTICE (50 BASIC QUESTIONS) -->
 <section id="practiceScreen" class="screen">
   <header class="topbar">
     <div class="brand-link" onclick="goScreen('hubScreen')">
       <div class="brand-dot">📝</div>
-      <span>Ngân Hàng 50 Bài Tập Cơ Bản — Chương 1: Điện Trở</span>
+      <span>50 Bài Tập Tự Luận — Phần I: Mức Cơ Bản</span>
     </div>
-    <div class="nav-pills">
+    <div style="display:flex; gap:8px;">
       <button class="btn-nav" onclick="goScreen('theoryScreen')">📘 Lý Thuyết</button>
       <button class="btn-nav" onclick="goScreen('labScreen')">🔬 Phòng Thí Nghiệm</button>
       <button class="btn-nav" onclick="goScreen('hubScreen')">Menu</button>
     </div>
   </header>
+
   <div class="practice-wrapper">
     <div class="practice-toolbar">
-      <div class="practice-top-row">
-        <input type="text" id="practiceSearch" class="search-input" placeholder="🔍 Tìm theo số câu hoặc từ khóa (VD: Ohm, Pouillet, 472, E12...)" oninput="renderPracticeList()" />
-        <div class="progress-wrap">
-          <span id="practiceProgressText">Đã làm: 0/50</span>
-          <div class="progress-bar-bg"><div class="progress-bar-fill" id="practiceProgressFill"></div></div>
-        </div>
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button class="btn-nav" onclick="toggleAllSolutions(true)">👁 Hiện tất cả</button>
-          <button class="btn-nav" onclick="toggleAllSolutions(false)">🙈 Ẩn tất cả</button>
-        </div>
+      <div class="group-pills" id="groupPills">
+        <button class="group-pill active" data-group="all" onclick="setPracticeGroup('all', this)">Tất cả (50)</button>
+        <button class="group-pill" data-group="1" onclick="setPracticeGroup('1', this)">Nhóm 1 (1–10)</button>
+        <button class="group-pill" data-group="2" onclick="setPracticeGroup('2', this)">Nhóm 2 (11–20)</button>
+        <button class="group-pill" data-group="3" onclick="setPracticeGroup('3', this)">Nhóm 3 (21–32)</button>
+        <button class="group-pill" data-group="4" onclick="setPracticeGroup('4', this)">Nhóm 4 (33–45)</button>
+        <button class="group-pill" data-group="5" onclick="setPracticeGroup('5', this)">Nhóm 5 (46–50)</button>
       </div>
-      <div class="filter-chips" id="practiceFilterChips">
-        <button class="p-chip active" onclick="setPracticeGroup('all', this)">Tất cả (50)</button>
-        <button class="p-chip" onclick="setPracticeGroup(1, this)">Nhóm 1: Ohm & Pouillet (1–10)</button>
-        <button class="p-chip" onclick="setPracticeGroup(2, this)">Nhóm 2: Joule–Lenz & Công suất (11–20)</button>
-        <button class="p-chip" onclick="setPracticeGroup(3, this)">Nhóm 3: Mạch nối tiếp/song song/hỗn hợp (21–32)</button>
-        <button class="p-chip" onclick="setPracticeGroup(4, this)">Nhóm 4: Mã màu, SMD & E-Series (33–45)</button>
-        <button class="p-chip" onclick="setPracticeGroup(5, this)">Nhóm 5: Ký hiệu & Tổng hợp (46–50)</button>
+
+      <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+        <input id="practiceSearch" type="text" placeholder="Tìm câu hỏi, công thức, mã màu..." oninput="renderPracticeList()"
+          style="background:var(--bg-card); color:var(--text-main); border:1px solid var(--border); padding:6px 10px; border-radius:8px; font-size:12.5px; min-width:210px;" />
+        <span id="practiceProgress" style="font-size:12.5px; font-weight:700; color:var(--success);">Đã làm: 0/50</span>
+        <button class="btn-mini" onclick="toggleAllSolutions(true)">Hiện lời giải trang này</button>
+        <button class="btn-mini" onclick="toggleAllSolutions(false)">Ẩn lời giải</button>
       </div>
     </div>
-    <div class="problem-list" id="problemList"></div>
+
+    <div id="practiceList"></div>
   </div>
 </section>
 
-<!-- ==================== 4. SIMULATION LAB SCREEN ==================== -->
+<!-- LAB -->
 <section id="labScreen" class="screen">
   <header class="topbar">
     <div class="brand-link" onclick="goScreen('hubScreen')">
       <div class="brand-dot">🔬</div>
       <span>Phòng Thí Nghiệm Mạch Điện</span>
     </div>
-    <div class="nav-pills">
+    <div style="display:flex; gap:8px;">
       <button class="btn-nav" onclick="goScreen('theoryScreen')">📘 Lý Thuyết</button>
       <button class="btn-nav" onclick="goScreen('practiceScreen')">📝 50 Bài Tập</button>
       <button class="btn-nav" onclick="goScreen('hubScreen')">Menu</button>
     </div>
   </header>
-<!-- ... existing code ... -->
-function goScreen(id) {
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-  if (id === 'labScreen') {
-    resizeLabCanvas();
-    setTimeout(resetProbes, 40);
-  }
-  if (id === 'practiceScreen') {
-    renderPracticeList();
+
+  <div class="lab-layout">
+    <aside class="lab-sidebar-left">
+      <div class="panel-card">
+        <div class="panel-title">Cấp độ 1: Đơn linh kiện</div>
+        <button class="level-btn active" id="btn-lvl-1r" onclick="setLabMode('single_r')"><span>1A. Chỉ Điện trở (R)</span><span>R</span></button>
+        <button class="level-btn" id="btn-lvl-1l" onclick="setLabMode('single_l')"><span>1B. Chỉ Cuộn cảm (L)</span><span>L</span></button>
+        <button class="level-btn" id="btn-lvl-1c" onclick="setLabMode('single_c')"><span>1C. Chỉ Tụ điện (C)</span><span>C</span></button>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-title">Cấp độ 2: 2 linh kiện</div>
+        <select id="perm2Select" class="perm-select" onchange="setLabMode('perm2')">
+          <option value="R-C|series">R nối tiếp C (R → C)</option>
+          <option value="C-R|series">Tụ trước R (C → R)</option>
+          <option value="R-L|series">R nối tiếp L (R → L)</option>
+          <option value="L-R|series">Cuộn cảm trước R (L → R)</option>
+          <option value="L-C|series">L nối tiếp C (L → C)</option>
+          <option value="R-C|parallel">R song song C (R // C)</option>
+          <option value="R-L|parallel">R song song L (R // L)</option>
+        </select>
+        <button class="level-btn" id="btn-lvl-2" style="margin-top:7px;" onclick="setLabMode('perm2')"><span>Kích hoạt mạch 2 linh kiện</span><span>2X</span></button>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-title">Cấp độ 3: 3 linh kiện</div>
+        <select id="perm3Select" class="perm-select" onchange="setLabMode('perm3')">
+          <option value="R-L-C|series">RLC Nối tiếp (R → L → C)</option>
+          <option value="R-L-C|parallel">RLC Song song (R // L // C)</option>
+          <option value="R-L-C|mixed">Hỗn hợp: R nối tiếp (L // C)</option>
+        </select>
+        <button class="level-btn" id="btn-lvl-3" style="margin-top:7px;" onclick="setLabMode('perm3')"><span>Kích hoạt mạch 3 linh kiện</span><span>3X</span></button>
+      </div>
+    </aside>
+
+    <main class="lab-center">
+      <div class="lab-top-controls">
+        <div class="toggle-group">
+          <button id="btnKeySwitch" class="chip-toggle on-dc" onclick="toggleKeySwitch()">🔘 Khóa K: ĐÓNG</button>
+          <button id="btnSourceDC" class="chip-toggle on-dc" onclick="setSourceType('DC')">🔋 DC</button>
+          <button id="btnSourceAC" class="chip-toggle" onclick="setSourceType('AC')">〰 AC</button>
+        </div>
+
+        <div class="toggle-group">
+          <button id="btnToggleE" class="chip-toggle on-e" onclick="toggleLayer('showElectrons')">🔵 Electron (e⁻)</button>
+          <button id="btnToggleI" class="chip-toggle on-i" onclick="toggleLayer('showCurrent')">🟠 Dòng (I)</button>
+          <button id="btnToggleEM" class="chip-toggle on-em" onclick="toggleLayer('showEMField')">🟣 Trường (E, B, E_xoáy)</button>
+        </div>
+      </div>
+
+      <div class="canvas-stage">
+        <canvas id="simCanvas"></canvas>
+
+        <!-- Digital Voltmeter + 2 Draggable Probes -->
+        <div id="voltmeterWidget" style="
+          position:absolute; top:10px; right:10px; width:250px;
+          background:linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+          border:1.5px solid #475569; border-radius:11px; padding:9px 11px;
+          box-shadow:0 10px 24px rgba(0,0,0,0.65); z-index:15;
+        ">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+            <span style="font-size:10px; font-weight:800; color:#e2e8f0;">📟 VÔN KẾ (V₊ − V₋)</span>
+            <div style="display:flex; gap:4px;">
+              <button id="btnVmMode" onclick="toggleVoltmeterMode()" style="background:#162033; color:#38bdf8; border:1px solid #334155; border-radius:5px; padding:2px 6px; font-size:10px; font-weight:700; cursor:pointer;">DC</button>
+              <button id="btnVmHold" onclick="toggleVoltmeterHold()" style="background:#162033; color:#cbd5e1; border:1px solid #334155; border-radius:5px; padding:2px 6px; font-size:10px; font-weight:700; cursor:pointer;">HOLD</button>
+            </div>
+          </div>
+
+          <div style="background:#07131a; border:1px solid #1e3a4c; border-radius:7px; padding:6px 9px; margin-bottom:6px; display:flex; justify-content:space-between; align-items:baseline;">
+            <span id="vmReading" style="font-family:monospace; font-size:20px; font-weight:800; color:#38bdf8;">+0.00 V</span>
+            <span id="vmSubTag" style="font-size:10px; color:#94a3b8; font-family:monospace;">DC</span>
+          </div>
+
+          <div style="font-size:10.5px; color:#cbd5e1; display:flex; flex-direction:column; gap:2px; margin-bottom:6px;">
+            <div style="display:flex; justify-content:space-between;">
+              <span><strong style="color:#f43f5e;">● Que Đỏ (+):</strong> <span id="probeRedLabel">Đầu (+) Nguồn</span></span>
+              <span id="probeRedV" style="font-family:monospace; color:#fda4af;">0.00V</span>
+            </div>
+            <div style="display:flex; justify-content:space-between;">
+              <span><strong style="color:#94a3b8;">● Que Đen (−):</strong> <span id="probeBlkLabel">GND</span></span>
+              <span id="probeBlkV" style="font-family:monospace; color:#cbd5e1;">0.00V</span>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:9.5px; color:#94a3b8;">Kéo 2 đầu que vào chấm vàng</span>
+            <button onclick="resetProbes()" style="background:#162033; color:#e2e8f0; border:1px solid #334155; border-radius:5px; padding:2px 6px; font-size:10px; cursor:pointer;">↺ Đặt lại</button>
+          </div>
+        </div>
+
+        <div class="drift-hud">
+          <div style="font-size:10.5px; color:var(--electron); font-weight:700;">⚡ VẬN TỐC TRÔI ELECTRON (vd)</div>
+          <div id="hudDriftVel" style="font-size:15px; font-weight:800; margin-top:2px;">0.000 mm/s</div>
+          <div id="hudDriftFormula" style="font-size:10.5px; color:var(--text-muted); font-family:monospace; margin-top:2px;">I = 0.000 A</div>
+          <div id="hudCapInfo" style="font-size:10.5px; color:#6ee7b7; font-family:monospace; margin-top:2px;"></div>
+        </div>
+
+        <div class="scope-hud">
+          <div style="font-size:10px; color:var(--text-muted); display:flex; justify-content:space-between; padding:0 4px 3px;">
+            <span><strong style="color:#38bdf8;">u(t)</strong> & <strong style="color:#f59e0b;">i(t)</strong></span>
+            <span id="scopeTimeLabel">t = 0.000 s</span>
+          </div>
+          <canvas id="miniScope"></canvas>
+        </div>
+      </div>
+    </main>
+
+    <aside class="lab-sidebar-right">
+      <div class="panel-card">
+        <div class="panel-title">
+          <span>⏱ Thời gian tuyệt đối</span>
+          <button id="btnPausePlay" class="chip-toggle on-dc" style="padding:2px 8px;" onclick="togglePause()">⏸ Chạy</button>
+        </div>
+        <div class="slider-item">
+          <div class="slider-label">
+            <span>Tốc độ thời gian</span>
+            <span class="val" id="lblTimeSpeed">1.00x</span>
+          </div>
+          <input type="range" id="sliderTimeSpeed" min="0.01" max="4.0" step="0.01" value="1.0" oninput="updateSliders()" />
+        </div>
+        <div style="display:flex; gap:5px; flex-wrap:wrap;">
+          <button class="chip-toggle" style="padding:3px 7px; font-size:10.5px;" onclick="stepTimeManual(0.0002)">+0.2ms</button>
+          <button class="chip-toggle" style="padding:3px 7px; font-size:10.5px;" onclick="stepTimeManual(0.002)">+2.0ms</button>
+          <button class="chip-toggle" style="padding:3px 7px; font-size:10.5px;" onclick="resetSimTime()">↺ t=0</button>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-title">🎛 Thông Số Mạch & Điện Môi</div>
+
+        <div class="slider-item">
+          <div class="slider-label"><span>Điện áp nguồn (U)</span><span class="val" id="lblVoltage">12.0 V</span></div>
+          <input type="range" id="sliderVoltage" min="1" max="50" step="0.5" value="12" oninput="updateSliders()" />
+        </div>
+
+        <div class="slider-item" id="rowFreq" style="display:none;">
+          <div class="slider-label"><span>Tần số AC (f)</span><span class="val" id="lblFreq">50 Hz</span></div>
+          <input type="range" id="sliderFreq" min="5" max="200" step="5" value="50" oninput="updateSliders()" />
+        </div>
+
+        <div class="slider-item" id="rowR">
+          <div class="slider-label"><span>Điện trở (R)</span><span class="val" id="lblR">10.0 Ω</span></div>
+          <input type="range" id="sliderR" min="1" max="100" step="1" value="10" oninput="updateSliders()" />
+        </div>
+
+        <div class="slider-item" id="rowL">
+          <div class="slider-label"><span>Độ tự cảm (L)</span><span class="val" id="lblL">200 mH</span></div>
+          <input type="range" id="sliderL" min="10" max="1000" step="10" value="200" oninput="updateSliders()" />
+        </div>
+
+        <div id="capControls" style="display:none; background:rgba(16,185,129,0.06); border:1px solid rgba(16,185,129,0.25); border-radius:8px; padding:8px; margin-bottom:8px;">
+          <div class="slider-item">
+            <div class="slider-label"><span>Điện dung cơ sở (C₀)</span><span class="val" id="lblC">200 µF</span></div>
+            <input type="range" id="sliderC" min="20" max="1000" step="20" value="200" oninput="updateSliders()" />
+          </div>
+          <div class="slider-item">
+            <div class="slider-label"><span>Chất điện môi (εr)</span><span class="val" id="lblEr">1.0</span></div>
+            <select id="selectDielectric" class="mini-select" onchange="updateSliders()">
+              <option value="1.0">Chân không / Không khí (εr = 1.0)</option>
+              <option value="3.5">Giấy tẩm dầu (εr = 3.5)</option>
+              <option value="7.0">Thủy tinh (εr = 7.0)</option>
+              <option value="25.0">Gốm Titanat (εr = 25.0)</option>
+            </select>
+          </div>
+          <div class="slider-item" style="margin-bottom:6px;">
+            <div class="slider-label"><span>Khoảng cách bản cực (d)</span><span class="val" id="lblDist">1.00x</span></div>
+            <input type="range" id="sliderDist" min="0.5" max="2.5" step="0.1" value="1.0" oninput="updateSliders()" />
+          </div>
+          <button class="chip-toggle on-ac" style="width:100%; justify-content:center;" onclick="dischargeCapacitor()">⚡ Xả sạch điện tích tụ (q = 0)</button>
+        </div>
+
+        <div class="slider-item">
+          <div class="slider-label"><span>Tiết diện dây (A)</span><span class="val" id="lblArea">1.0 mm²</span></div>
+          <input type="range" id="sliderArea" min="0.2" max="5.0" step="0.1" value="1.0" oninput="updateSliders()" />
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-title">📊 Thông Số Đo</div>
+        <div class="meter-grid">
+          <div class="meter-box"><small>Dòng i(t)</small><strong id="mCurrent" style="color:var(--current);">0.000 A</strong></div>
+          <div class="meter-box"><small>Áp nguồn u(t)</small><strong id="mVoltage" style="color:var(--accent);">12.00 V</strong></div>
+          <div class="meter-box"><small>Điện tích tụ qC</small><strong id="mCharge" style="color:#6ee7b7;">0.00 mC</strong></div>
+          <div class="meter-box"><small>Công suất p(t)</small><strong id="mPower" style="color:var(--success);">0.00 W</strong></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<script>
+window._mathQueue = window._mathQueue || [];
+function flushMathQueue() {
+  if (!window.renderMathInElement) return;
+  const q = window._mathQueue.splice(0, window._mathQueue.length);
+  q.forEach(target => {
+    if (target && document.body.contains(target)) {
+      window.renderMathInElement(target, {
+        delimiters: [
+          { left: '$$', right: '$$', display: true },
+          { left: '$', right: '$', display: false }
+        ],
+        throwOnError: false
+      });
+    }
+  });
+}
+function renderMathSafe(el) {
+  if (!el) return;
+  if (window.renderMathInElement) {
+    window.renderMathInElement(el, {
+      delimiters: [
+        { left: '$$', right: '$$', display: true },
+        { left: '$', right: '$', display: false }
+      ],
+      throwOnError: false
+    });
+  } else {
+    if (!window._mathQueue.includes(el)) window._mathQueue.push(el);
   }
 }
-// ... existing code ...
-    <div class="worked-example">
-      <div class="worked-example-title">Ví dụ 1.2: Giải mạch hỗn hợp 24V ($R_1=100\\Omega, R_2=300\\Omega, R_3=200\\Omega, R_4=400\\Omega$)</div>
-      <p>$R_{34} = 200 + 400 = 600\\,\\Omega \\Rightarrow R_p = R_2 \\parallel R_{34} = \\frac{300\\times 600}{900} = 200\\,\\Omega \\Rightarrow R_{\\text{eq}} = R_1 + R_p = 300\\,\\Omega$.</p>
-      <p>Dòng tổng: $I_1 = \\frac{24}{300} = 80\\,\\text{mA}$. Áp nút A: $V_A = 24 - 0.08\\times 100 = 16.0\\,\\text{V}$.</p>
-      <p>Dòng nhánh: $I_2 = 16/300 \\approx 53.33\\,\\text{mA}$, $I_3 = I_4 = 16/600 \\approx 26.67\\,\\text{mA}$. Sụt áp: $V_{R3} \\approx 5.33\\,\\text{V}, V_{R4} \\approx 10.67\\,\\text{V}$.</p>
-      <p>Công suất & chọn chuẩn ($\\ge 2P$): $P_1 = 0.640\\,\\text{W}$ (chọn 2W), $P_2 = 0.853\\,\\text{W}$ (chọn 2W), $P_3 = 0.142\\,\\text{W}$ (chọn 0.5W), $P_4 = 0.284\\,\\text{W}$ (chọn 1W). Tổng $\\sum P_k = 1.920\\,\\text{W} = V_S I_1$.</p>
-    </div>
-    <div style="margin-top:18px; text-align:right;">
-      <button class="btn-start" style="padding:11px 26px; font-size:14.5px;" onclick="goScreen('practiceScreen')">📝 Làm ngay 50 Bài Tập Cơ Bản →</button>
-    </div>
-  `,
-// ... existing code ...
-// Render Tab 1 lazily on load (after KaTeX loads if ready)
-window.addEventListener('load', () => {
-  renderTheoryTab(1, document.querySelector('.tier-btn.active'));
-  updatePracticeProgress();
+window.addEventListener('DOMContentLoaded', () => {
+  const timer = setInterval(() => {
+    if (window.renderMathInElement) {
+      flushMathQueue();
+      clearInterval(timer);
+    }
+  }, 80);
+  setTimeout(() => clearInterval(timer), 8000);
 });
 
-/* ============================================================================
-   2B. 50 BASIC LEVEL ESSAY PROBLEMS (LAZY KATEX + LOCALSTORAGE PROGRESS)
-============================================================================ */
-const practiceGroupNames = {
-  1: 'Nhóm 1: Ohm & Pouillet',
-  2: 'Nhóm 2: Joule–Lenz & Công suất',
-  3: 'Nhóm 3: Mạch nối tiếp/song song/hỗn hợp',
-  4: 'Nhóm 4: Mã màu, SMD & E-Series',
-  5: 'Nhóm 5: Ký hiệu & Tổng hợp'
+/* ================= FULL 4-TIER THEORY (SECTIONS 1.1 - 1.19 + EXAMPLES + SPICE + PROBLEMS) ================= */
+const theoryTiers = {
+  1: `
+    <h3>PHẦN I – MỨC CƠ BẢN (BASIC LEVEL): Mục 1.1 – 1.7</h3>
+    <h4>1.1 Bản chất vật lý của dòng điện, điện áp và điện trở</h4>
+    <p><strong>1.1.1 Trực giác vật lý và định nghĩa định lượng:</strong></p>
+    <ul>
+      <li><strong>Điện áp ($V$ hoặc $U$, đơn vị $\text{V}$):</strong> Công cơ học hoặc năng lượng điện thế dịch chuyển một đơn vị điện tích dương giữa hai điểm A và B:
+        $$V_{AB} = \\frac{dW}{dq} \\quad \\left[\\text{V} = \\frac{\\text{J}}{\\text{C}}\\right]$$</li>
+      <li><strong>Dòng điện ($I$, đơn vị $\text{A}$):</strong> Tốc độ dịch chuyển có hướng của hạt mang điện (trong kim loại là electron tự do có $q_e = -1.602\\times 10^{-19}\\text{ C}$) qua tiết diện ngang:
+        $$I(t) = \\frac{dq(t)}{dt} \\quad \\left[\\text{A} = \\frac{\\text{C}}{\\text{s}}\\right]$$
+        Chiều dòng điện quy ước từ $(+)$ sang $(-)$ của nguồn ngoài, ngược chiều chuyển động trôi của electron tự do.</li>
+      <li><strong>Điện trở ($R$, đơn vị $\\Omega$) &amp; Điện dẫn ($G$, đơn vị $\\text{S}$):</strong> Va chạm đàn hồi và không đàn hồi của electron với ion nút mạng tinh thể dao động nhiệt cản trở dòng chuyển dời:
+        $$G = \\frac{1}{R} \\quad [\\text{S} = \\Omega^{-1}]$$</li>
+    </ul>
+
+    <p><strong>1.1.2 Định luật Ohm và Công thức hình học Pouillet:</strong></p>
+    $$I = \\frac{V}{R} \\iff V = I\\cdot R \\iff R = \\frac{V}{I}$$
+    <p>Đặc tuyến $I\text{–}V$ tuyến tính đi qua gốc tọa độ có độ dốc $\\frac{dI}{dV} = \\frac{1}{R} = G$ (Ohmic); linh kiện như diode, varistor, nhiệt điện trở có đường cong là phi tuyến (non-Ohmic).</p>
+    <p>Công thức Pouillet cho khối vật liệu đồng nhất dài $L$, tiết diện $A$, điện trở suất $\\rho$ ($\\Omega\\cdot\\text{m}$) và độ dẫn điện $\\sigma = 1/\\rho$ ($\\text{S/m}$):</p>
+    $$R = \\rho\\frac{L}{A} = \\frac{L}{\\sigma A}$$
+    <p><em>Ý nghĩa thiết kế:</em> Tăng $R$ trên diện tích nhỏ bằng cách chọn vật liệu có $\\rho$ lớn, giảm tiết diện/độ dày $A$ và tăng chiều dài đường dẫn $L$ (cắt rãnh xoắn ốc hoặc ziczac bằng tia laser).</p>
+
+    <h4>1.2 Hiệu ứng tỏa nhiệt Joule – Lenz và Quy tắc chọn dư công suất an toàn</h4>
+    <p><strong>1.2.1 Biến đổi năng lượng điện thành nhiệt năng:</strong></p>
+    $$P = \\frac{dW}{dt} = V\\cdot I = I^2 R = \\frac{V^2}{R} \\quad [\\text{W}]$$
+    $$Q = \\int_{t_1}^{t_2} i^2(t) R\\,dt \\quad [\\text{J}]$$
+    <p>Cân bằng nhiệt ở trạng thái xác lập (với điện trở nhiệt $R_{\\theta JA}$ tính bằng $^\\circ\\text{C/W}$):</p>
+    $$T_{\\text{body}} = T_A + P\\cdot R_{\\theta JA}$$
+    <div class="callout-box">
+      <strong>Quy tắc chọn dư công suất an toàn (50% Derating Rule):</strong> Vận hành sát $100\\% P_{\\text{rated}}$ khiến thân linh kiện đạt $125^\\circ\\text{C–}155^\\circ\\text{C}$, dễ trôi trị số, nứt mối hàn và cháy PCB. Chuẩn công nghiệp yêu cầu:
+      $$P_{\\text{rated}} \\ge 2.0\\times P_{\\text{calc,max}} \\quad (\\text{hệ số tải} \\le 50\\%)$$
+      Hệ thống chạy liên tục $24/7$ trong vỏ kín thường nâng lên $2.5\\times\\text{–}3.0\\times$. Mức công suất cắm lỗ chuẩn: $0.125\\text{ W}, 0.25\\text{ W}, 0.5\\text{ W}, 1\\text{ W}, 2\\text{ W}, 3\\text{ W}, 5\\text{ W}, 10\\text{ W}$.
+    </div>
+
+    <h4>1.3 Bảng tra cứu điện trở suất và độ dẫn điện của vật liệu thực tế ($T_0 = 20^\\circ\\text{C}$)</h4>
+    <table class="data-table">
+      <thead>
+        <tr><th>Vật liệu</th><th>Phân loại</th><th>$\\rho\\ [\\Omega\\cdot\\text{m}]$</th><th>$\\sigma\\ [\\text{S/m}]$</th><th>$\\alpha_{20}\\ [\\text{ppm/K}]$</th><th>Ứng dụng chính</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Bạc (Ag)</td><td>Dẫn điện</td><td>$1.59\\times 10^{-8}$</td><td>$6.29\\times 10^7$</td><td>$+3800$</td><td>Tiếp điểm rơ-le, mạ RF, điện cực tụ</td></tr>
+        <tr><td>Đồng ủ (Cu)</td><td>Dẫn điện</td><td>$1.68\\times 10^{-8}$</td><td>$5.95\\times 10^7$</td><td>$+3930$</td><td>Đường mạch PCB, dây dẫn, cuộn cảm</td></tr>
+        <tr><td>Vàng (Au)</td><td>Dẫn điện</td><td>$2.44\\times 10^{-8}$</td><td>$4.10\\times 10^7$</td><td>$+3400$</td><td>Wire-bond, chân cắm chống oxy hóa</td></tr>
+        <tr><td>Nhôm (Al)</td><td>Dẫn điện</td><td>$2.65\\times 10^{-8}$</td><td>$3.77\\times 10^7$</td><td>$+4290$</td><td>Tản nhiệt, liên kết trên IC</td></tr>
+        <tr><td>Vonfram (W)</td><td>Dẫn điện</td><td>$5.60\\times 10^{-8}$</td><td>$1.79\\times 10^7$</td><td>$+4500$</td><td>Dây tóc bóng đèn, điện cực chịu nhiệt cao</td></tr>
+        <tr><td>Niken (Ni)</td><td>Dẫn điện</td><td>$6.99\\times 10^{-8}$</td><td>$1.43\\times 10^7$</td><td>$+6000$</td><td>Lớp rào khuếch tán chân SMD</td></tr>
+        <tr><td>Manganin (Cu-Mn-Ni)</td><td>Hợp kim điện trở</td><td>$4.82\\times 10^{-7}$</td><td>$2.07\\times 10^6$</td><td>$\\pm 15$</td><td>Điện trở Shunt đo dòng chính xác</td></tr>
+        <tr><td>Constantan (Cu-Ni)</td><td>Hợp kim điện trở</td><td>$4.90\\times 10^{-7}$</td><td>$2.04\\times 10^6$</td><td>$\\pm 20$</td><td>Điện trở chuẩn, cặp nhiệt điện</td></tr>
+        <tr><td>Nichrome (NiCr)</td><td>Hợp kim điện trở</td><td>$1.10\\times 10^{-6}$</td><td>$9.09\\times 10^5$</td><td>$+170$</td><td>Điện trở dây quấn công suất, gia nhiệt</td></tr>
+        <tr><td>Than chì (Graphite)</td><td>Á kim</td><td>$3.50\\times 10^{-5}$</td><td>$2.86\\times 10^4$</td><td>$-500$</td><td>Điện trở màng than, chổi than động cơ</td></tr>
+        <tr><td>Silic tinh khiết (Si)</td><td>Bán dẫn</td><td>$2.30\\times 10^3$</td><td>$4.35\\times 10^{-4}$</td><td>$-75000$</td><td>Vật liệu nền bán dẫn, IC</td></tr>
+        <tr><td>Thủy tinh / FR-4</td><td>Cách điện</td><td>$\\approx 10^{13}$</td><td>$\\approx 10^{-13}$</td><td>—</td><td>Nền mạch in PCB chuẩn</td></tr>
+        <tr><td>PTFE (Teflon)</td><td>Cách điện</td><td>$\\approx 10^{17}$</td><td>$\\approx 10^{-17}$</td><td>—</td><td>Cách điện cao tần, đo dòng picoampere</td></tr>
+      </tbody>
+    </table>
+
+    <h4>1.4 Quy tắc ghép mạch và phương pháp 5 bước giải mạch hỗn hợp</h4>
+    <ul>
+      <li><strong>Nối tiếp:</strong> $I = I_1 = \dots = I_N$; $V_{\text{total}} = \sum V_k$; $R_{\text{eq}} = \sum_{k=1}^N R_k > \max(R_k)$; chia áp: $V_k = V_{\text{total}}\frac{R_k}{R_{\text{eq}}}$.</li>
+      <li><strong>Song song:</strong> $V = V_1 = \dots = V_N$; $I_{\text{total}} = \sum I_k$; $\frac{1}{R_{\text{eq}}} = \sum_{k=1}^N \frac{1}{R_k}$; 2 nhánh: $R_{\text{eq}} = \frac{R_1 R_2}{R_1 + R_2} < \min(R_1, R_2)$; chia dòng: $I_1 = I_{\text{total}}\frac{R_2}{R_1+R_2}$, $I_2 = I_{\text{total}}\frac{R_1}{R_1+R_2}$.</li>
+      <li><strong>5 bước giải mạch hỗn hợp:</strong> (1) Nhận diện cấu trúc các cụm nối tiếp/song song xa nguồn nhất $\to$ (2) Thu gọn từng lớp về $R_{\text{total}}$ (nếu cầu không cân bằng dùng $\Delta \to \text{Y}$) $\to$ (3) Tính $I_{\text{total}} = V_S / R_{\text{total}}$ $\to$ (4) Khai triển ngược tìm dòng/áp từng phần tử $\to$ (5) Kiểm tra $\sum P_k = V_S I_{\text{total}}$ và chọn dư $P_{\text{rated}} \ge 2 P_k$.</li>
+    </ul>
+
+    <h4>1.5 Nhận diện giá trị: Mã màu, Mã SMD và Chuỗi E-Series</h4>
+    <p><strong>1.5.1 Mã màu cắm lỗ (IEC 60062):</strong> 4 vạch (2 số – nhân – sai số), 5 vạch (3 số – nhân – sai số), 6 vạch (+ TCR). Vạch sai số (Vàng kim, Bạc, Nâu) thường cách xa nhóm chữ số hơn.</p>
+    <table class="data-table">
+      <thead>
+        <tr><th>Màu sắc</th><th>Chữ số</th><th>Hệ số nhân</th><th>Sai số</th><th>TCR [ppm/K]</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Đen (Black)</td><td>0</td><td>$\\times 10^0 = 1\\ \\Omega$</td><td>—</td><td>250 (U)</td></tr>
+        <tr><td>Nâu (Brown)</td><td>1</td><td>$\\times 10^1 = 10\\ \\Omega$</td><td>$\\pm 1\\%$ (F)</td><td>100 (S)</td></tr>
+        <tr><td>Đỏ (Red)</td><td>2</td><td>$\\times 10^2 = 100\\ \\Omega$</td><td>$\\pm 2\\%$ (G)</td><td>50 (R)</td></tr>
+        <tr><td>Cam (Orange)</td><td>3</td><td>$\\times 10^3 = 1\\text{ k}\\Omega$</td><td>$\\pm 0.05\\%$ (W)</td><td>15 (P)</td></tr>
+        <tr><td>Vàng (Yellow)</td><td>4</td><td>$\\times 10^4 = 10\\text{ k}\\Omega$</td><td>$\\pm 0.02\\%$ (P)</td><td>25 (Q)</td></tr>
+        <tr><td>Xanh lá (Green)</td><td>5</td><td>$\\times 10^5 = 100\\text{ k}\\Omega$</td><td>$\\pm 0.5\\%$ (D)</td><td>20 (Z)</td></tr>
+        <tr><td>Xanh dương (Blue)</td><td>6</td><td>$\\times 10^6 = 1\\text{ M}\\Omega$</td><td>$\\pm 0.25\\%$ (C)</td><td>10 (Z)</td></tr>
+        <tr><td>Tím (Violet)</td><td>7</td><td>$\\times 10^7 = 10\\text{ M}\\Omega$</td><td>$\\pm 0.1\\%$ (B)</td><td>5 (M)</td></tr>
+        <tr><td>Xám (Grey)</td><td>8</td><td>$\\times 10^8 = 100\\text{ M}\\Omega$</td><td>$\\pm 0.01\\%$ (L)</td><td>1 (K)</td></tr>
+        <tr><td>Trắng (White)</td><td>9</td><td>$\\times 10^9 = 1\\text{ G}\\Omega$</td><td>—</td><td>—</td></tr>
+        <tr><td>Vàng kim (Gold)</td><td>—</td><td>$\\times 10^{-1} = 0.1\\ \\Omega$</td><td>$\\pm 5\\%$ (J)</td><td>—</td></tr>
+        <tr><td>Bạc (Silver)</td><td>—</td><td>$\\times 10^{-2} = 0.01\\ \\Omega$</td><td>$\\pm 10\\%$ (K)</td><td>—</td></tr>
+        <tr><td>Không màu</td><td>—</td><td>—</td><td>$\\pm 20\\%$ (M)</td><td>—</td></tr>
+      </tbody>
+    </table>
+
+    <p><strong>1.5.2 Mã SMD:</strong> Mã 3 số (VD: `472` $= 4.7\\text{ k}\\Omega$, `4R7` $= 4.7\\ \\Omega$, `000` $= 0\\ \\Omega$); mã 4 số (VD: `1002` $= 10.0\\text{ k}\\Omega$, `4991` $= 4.99\\text{ k}\\Omega$, `0R10` $= 0.10\\ \\Omega$); mã EIA-96 (2 số 01–96 + chữ cái nhân: `Z` $= 10^{-3}$, `Y/R` $= 10^{-2}$, `X/S` $= 10^{-1}$, `A` $= 10^0$, `B/H` $= 10^1$, `C` $= 10^2$, `D` $= 10^3$, `E` $= 10^4$; VD `01C` $= 100\\times 10^2 = 10.0\\text{ k}\\Omega$, `68X` $= 499\\times 0.1 = 49.9\\ \\Omega$).</p>
+
+    <p><strong>1.5.3 Chuỗi E-Series (IEC 60063):</strong> $R_k = R_0\\cdot 10^{k/N}$, công bội $q = 10^{1/N}$. E12 ($\pm 10\\%$): `1.0, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2`. E24 ($\pm 5\\%$): thêm `1.1, 1.3, 1.6, 2.0, 2.4, 3.0, 3.6, 4.3, 5.1, 6.2, 7.5, 9.1`.</p>
+
+    <h4>1.6 Ký hiệu sơ đồ nguyên lý chuẩn quốc tế (IEC 60617 &amp; IEEE/ANSI)</h4>
+    <svg viewBox="0 0 720 265" style="width:100%; max-width:720px; background:#091120; border:1px solid #26354d; border-radius:10px; padding:8px; margin:10px 0;">
+      <text x="15" y="22" fill="#38bdf8" font-size="12" font-weight="bold">Loại linh kiện</text>
+      <text x="230" y="22" fill="#38bdf8" font-size="12" font-weight="bold">IEC 60617 (Chữ nhật)</text>
+      <text x="480" y="22" fill="#38bdf8" font-size="12" font-weight="bold">IEEE / ANSI (Ziczac)</text>
+      <line x1="10" y1="30" x2="710" y2="30" stroke="#26354d"/>
+
+      <text x="15" y="60" fill="#e2e8f0" font-size="12">Điện trở cố định (Fixed)</text>
+      <line x1="210" y1="56" x2="245" y2="56" stroke="#94a3b8" stroke-width="2"/>
+      <rect x="245" y="48" width="56" height="16" fill="none" stroke="#38bdf8" stroke-width="2"/>
+      <line x1="301" y1="56" x2="336" y2="56" stroke="#94a3b8" stroke-width="2"/>
+      <polyline points="460,56 485,56 490,48 500,64 510,48 520,64 530,48 535,56 565,56" fill="none" stroke="#38bdf8" stroke-width="2"/>
+
+      <text x="15" y="105" fill="#e2e8f0" font-size="12">Chiết áp (Potentiometer)</text>
+      <rect x="245" y="93" width="56" height="16" fill="none" stroke="#38bdf8" stroke-width="2"/>
+      <line x1="210" y1="101" x2="245" y2="101" stroke="#94a3b8" stroke-width="2"/>
+      <line x1="301" y1="101" x2="336" y2="101" stroke="#94a3b8" stroke-width="2"/>
+      <line x1="273" y1="78" x2="273" y2="93" stroke="#f59e0b" stroke-width="2"/>
+      <polygon points="273,93 269,87 277,87" fill="#f59e0b"/>
+      <polyline points="460,101 485,101 490,93 500,109 510,93 520,109 530,93 535,101 565,101" fill="none" stroke="#38bdf8" stroke-width="2"/>
+      <line x1="510" y1="78" x2="510" y2="93" stroke="#f59e0b" stroke-width="2"/>
+
+      <text x="15" y="150" fill="#e2e8f0" font-size="12">Nhiệt điện trở (NTC/PTC)</text>
+      <rect x="245" y="138" width="56" height="16" fill="none" stroke="#38bdf8" stroke-width="2"/>
+      <polyline points="255,164 263,164 285,128 295,128" fill="none" stroke="#a855f7" stroke-width="1.8"/>
+      <text x="300" y="132" fill="#e9d5ff" font-size="11">t°</text>
+      <polyline points="460,146 485,146 490,138 500,154 510,138 520,154 530,138 535,146 565,146" fill="none" stroke="#38bdf8" stroke-width="2"/>
+      <polyline points="475,164 483,164 505,128 515,128" fill="none" stroke="#a855f7" stroke-width="1.8"/>
+      <text x="520" y="132" fill="#e9d5ff" font-size="11">-t°/+t°</text>
+
+      <text x="15" y="195" fill="#e2e8f0" font-size="12">Quang trở (LDR)</text>
+      <rect x="245" y="183" width="56" height="16" fill="none" stroke="#38bdf8" stroke-width="2"/>
+      <line x1="265" y1="165" x2="265" y2="179" stroke="#f59e0b" stroke-width="1.8"/>
+      <line x1="280" y1="165" x2="280" y2="179" stroke="#f59e0b" stroke-width="1.8"/>
+      <polyline points="460,191 485,191 490,183 500,199 510,183 520,199 530,183 535,191 565,191" fill="none" stroke="#38bdf8" stroke-width="2"/>
+      <line x1="502" y1="165" x2="502" y2="179" stroke="#f59e0b" stroke-width="1.8"/>
+      <line x1="517" y1="165" x2="517" y2="179" stroke="#f59e0b" stroke-width="1.8"/>
+
+      <text x="15" y="240" fill="#e2e8f0" font-size="12">Varistor (VDR / MOV)</text>
+      <rect x="245" y="228" width="56" height="16" fill="none" stroke="#38bdf8" stroke-width="2"/>
+      <polyline points="255,254 263,254 285,218 295,218" fill="none" stroke="#f43f5e" stroke-width="1.8"/>
+      <text x="300" y="222" fill="#fda4af" font-size="11">U</text>
+      <polyline points="460,236 485,236 490,228 500,244 510,228 520,244 530,228 535,236 565,236" fill="none" stroke="#38bdf8" stroke-width="2"/>
+      <polyline points="475,254 483,254 505,218 515,218" fill="none" stroke="#f43f5e" stroke-width="1.8"/>
+      <text x="520" y="222" fill="#fda4af" font-size="11">V</text>
+    </svg>
+
+    <h4>1.7 Các ví dụ tính toán từng bước chi tiết</h4>
+    <p><strong>Ví dụ 1.1:</strong> (1) Vàng–Tím–Đen–Nâu–Nâu: $470\times 10^1 = 4.70\\text{ k}\\Omega \\pm 1\\%$ ($4653\\text{–}4747\\ \\Omega$). (2) SMD 0603 `30C`: $V_{30} = \\text{round}[100\\cdot 10^{29/96}] = 200$, `C` $= \\times 10^2 \\implies 20.0\\text{ k}\\Omega \\pm 1\\%$ ($19.8\\text{–}20.2\\text{ k}\\Omega$).</p>
+    <p><strong>Ví dụ 1.2:</strong> Nguồn $V_S = 24\\text{ V}$, $R_1 = 100\\ \\Omega$, $R_2 = 300\\ \\Omega$ song song $(R_3 + R_4) = 200 + 400 = 600\\ \\Omega$. $R_p = 200\\ \\Omega$, $R_{\\text{eq}} = 300\\ \\Omega$, $I_{\\text{total}} = 80\\text{ mA}$, $V_A = 16\\text{ V}$, $I_2 = 53.33\\text{ mA}$, $I_3 = I_4 = 26.67\\text{ mA}$, $V_{R3} = 5.33\\text{ V}$, $V_{R4} = 10.67\\text{ V}$. Công suất: $P_1 = 0.64\\text{ W}$ (chọn $2\\text{ W}$), $P_2 = 0.853\\text{ W}$ (chọn $2\\text{ W}$), $P_3 = 0.142\\text{ W}$ (chọn $0.5\\text{ W}$), $P_4 = 0.284\\text{ W}$ (chọn $1\\text{ W}$), tổng $\\sum P_k = 1.92\\text{ W} = 24\\times 0.08$. Dùng điện trở $0.25\\text{ W}$ cho $R_1$ hoặc $R_2$ sẽ quá tải $2.5\\text{–}3.4\\times$ và hỏng ngay.</p>
+  `,
+
+  2: `
+    <h3>PHẦN II – MỨC NÂNG CAO 1 (ADVANCED LEVEL 1): Mục 1.8 – 1.11</h3>
+    <h4>1.8 Cơ chế tán xạ electron vi mô: Mô hình Drude, Quy tắc Matthiessen và TCR</h4>
+    <p><strong>1.8.1 Mô hình Drude cổ điển:</strong></p>
+    $$m^*\\frac{dv_d}{dt} = -eE - \\frac{m^* v_d}{\\tau}$$
+    <p>Ở trạng thái dừng ($dv_d/dt = 0$): $v_d = -\\frac{e\\tau}{m^*}E = -\\mu_e E$, mật độ dòng $J = n(-e)v_d = \\left(\\frac{ne^2\\tau}{m^*}\\right)E = \\sigma E$, suy ra:</p>
+    $$\\sigma = \\frac{ne^2\\tau}{m^*} = ne\\mu_e \\iff \\rho = \\frac{m^*}{ne^2\\tau}$$
+
+    <p><strong>1.8.2 Quy tắc Matthiessen và TCR:</strong></p>
+    $$\\frac{1}{\\tau_{\\text{total}}} = \\frac{1}{\\tau_{\\text{ph}}(T)} + \\frac{1}{\\tau_{\\text{imp}}} + \\frac{1}{\\tau_{\\text{def}}} \\implies \\rho(T) = \\rho_{\\text{thermal}}(T) + \\rho_{\\text{residual}}$$
+    <ul>
+      <li><strong>Kim loại tinh khiết (Cu, Ag, Al):</strong> $n$ gần như không đổi, khi $T > \\Theta_D$ thì $\\tau_{\\text{ph}}\\propto T^{-1} \\implies \\rho(T)$ tăng tuyến tính (TCR dương, $\\approx +3900\\text{ ppm/K}$).</li>
+      <li><strong>Hợp kim chính xác (Manganin, Constantan, Evanohm):</strong> $\\rho_{\\text{residual}} \\gg \\rho_{\\text{thermal}}(T)$, bù trừ vùng năng lượng $\\implies$ TCR siêu thấp ($\\pm 5\\text{ đến }\\pm 20\\text{ ppm/K}$).</li>
+      <li><strong>Bán dẫn &amp; NTC:</strong> $n(T)\\propto \\exp\\left(-\\frac{E_g}{2k_B T}\\right)$ tăng mạnh theo hàm mũ $\\implies$ TCR âm lớn.</li>
+    </ul>
+    $$\\text{TCR} = \\alpha(T) = \\frac{1}{R(T)}\\frac{dR}{dT}\\times 10^6\\ [\\text{ppm/K}], \\qquad R(T) = R_0\\left[1 + \\text{TCR}\\cdot 10^{-6}\\cdot(T - T_0)\\right]$$
+
+    <h4>1.9 Điện trở vuông (Sheet Resistance — $R_s$)</h4>
+    $$R = \\rho\\frac{L}{W\\cdot t} = \\left(\\frac{\\rho}{t}\\right)\\frac{L}{W} = R_s\\cdot N_\\square, \\qquad R_s = \\frac{\\rho}{t}\\ [\\Omega/\\square], \\quad N_\\square = \\frac{L}{W}$$
+    <p>Bất biến tỷ lệ trên cùng độ dày màng $t$; nhà máy thường làm $R$ thấp hơn đích $20\\text{–}30\\%$ rồi cắt rãnh chữ L hoặc ziczac bằng laser (<em>Laser Trimming</em>) tăng $N_\\square$ tới sai số $\\pm 0.05\\%$.</p>
+
+    <h4>1.10 Công nghệ chế tạo và kích thước vỏ SMD chuẩn</h4>
+    <table class="data-table">
+      <thead>
+        <tr><th>Công nghệ</th><th>Vật liệu phần tử</th><th>Sai số</th><th>TCR [ppm/K]</th><th>Nhiễu</th><th>Đặc điểm &amp; Ứng dụng</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Màng dày (Thick Film)</td><td>Mực gốm $\\text{RuO}_2$ in lụa</td><td>$\\pm 1\\%\\text{–}5\\%$</td><td>100–200</td><td>Cao</td><td>Rẻ nhất ($>85\\%$ PCB); VCR &amp; nhiễu $1/f$ cao.</td></tr>
+        <tr><td>Màng mỏng (Thin Film)</td><td>Phún xạ NiCr hoặc TaN</td><td>$\\pm 0.05\\%\\text{–}1\\%$</td><td>$\\pm 5\\text{–}50$</td><td>Rất thấp</td><td>Chính xác cao, ổn định nhiệt tốt; đo lường, ADC/DAC.</td></tr>
+        <tr><td>Màng kim loại (Metal Film)</td><td>Màng NiCr trên lõi gốm</td><td>$\\pm 0.1\\%\\text{–}1\\%$</td><td>$\\pm 15\\text{–}50$</td><td>Thấp</td><td>Cắm lỗ axial phổ biến cho mạch tương tự, âm thanh.</td></tr>
+        <tr><td>Dây quấn (Wirewound)</td><td>Hợp kim NiCr/Manganin quấn sứ</td><td>$\\pm 0.01\\%\\text{–}5\\%$</td><td>$\\pm 5\\text{–}50$</td><td>Cực thấp</td><td>Công suất lớn ($1\\text{–}500\\text{ W}$), chịu xung cao; độ tự cảm ký sinh lớn.</td></tr>
+      </tbody>
+    </table>
+
+    <table class="data-table">
+      <thead>
+        <tr><th>Imperial</th><th>Metric</th><th>$L\\times W$ [mm]</th><th>$P_{\\text{rated}}$ @ 70°C</th><th>$V_{\\max}$ [V]</th><th>$R_{\\theta JA}$ [°C/W]</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>0201</td><td>0603</td><td>$0.60\\times 0.30$</td><td>0.050 W (1/20W)</td><td>25 V</td><td>$\\approx 850$</td></tr>
+        <tr><td>0402</td><td>1005</td><td>$1.00\\times 0.50$</td><td>0.063 W (1/16W)</td><td>50 V</td><td>$\\approx 600$</td></tr>
+        <tr><td>0603</td><td>1608</td><td>$1.60\\times 0.80$</td><td>0.100 W (1/10W)</td><td>75 V</td><td>$\\approx 420$</td></tr>
+        <tr><td>0805</td><td>2012</td><td>$2.00\\times 1.25$</td><td>0.125 W (1/8W)</td><td>150 V</td><td>$\\approx 310$</td></tr>
+        <tr><td>1206</td><td>3216</td><td>$3.20\\times 1.60$</td><td>0.250 W (1/4W)</td><td>200 V</td><td>$\\approx 210$</td></tr>
+        <tr><td>1210</td><td>3225</td><td>$3.20\\times 2.50$</td><td>0.500 W (1/2W)</td><td>200 V</td><td>$\\approx 150$</td></tr>
+        <tr><td>2010</td><td>5025</td><td>$5.00\\times 2.50$</td><td>0.750 W (3/4W)</td><td>400 V</td><td>$\\approx 110$</td></tr>
+        <tr><td>2512</td><td>6332</td><td>$6.30\\times 3.20$</td><td>1.000 W (1W)</td><td>500 V</td><td>$\\approx 85$</td></tr>
+      </tbody>
+    </table>
+
+    <h4>1.11 Giải mã chuyên sâu thông số Datasheet</h4>
+    <p><strong>1.11.1 Điện áp tối đa ($V_{\\max}$) và Điện trở tới hạn ($R_{\\text{crit}}$):</strong></p>
+    $$R_{\\text{crit}} = \\frac{V_{\\max}^2}{P_{\\text{rated}}}, \\qquad V_{\\text{op,max}}(R) = \\min\\left(\\sqrt{P_{\\text{rated}} R},\\ V_{\\max}\\right)$$
+    <p><em>Ví dụ 0603 ($0.1\\text{ W}, 75\\text{ V}$):</em> $R_{\\text{crit}} = 56.25\\text{ k}\\Omega$. Với $R = 1\\text{ M}\\Omega > R_{\\text{crit}}$, giới hạn áp tối đa chỉ là $75\\text{ V}$ ($P = 5.625\\text{ mW}$).</p>
+
+    <p><strong>1.11.2 Đường cong suy giảm công suất (Derating Curve):</strong></p>
+    $$P_{\\text{allow}}(T_A) = \\begin{cases} P_{\\text{rated}}, & T_A \\le T_{\\text{knee}} \\\\ P_{\\text{rated}}\\frac{T_{\\max} - T_A}{T_{\\max} - T_{\\text{knee}}}, & T_{\\text{knee}} < T_A < T_{\\max} \\\\ 0, & T_A \\ge T_{\\max} \\end{cases}$$
+
+    <p><strong>1.11.3 Chịu xung ngắn hạn ($t_p < 1\\text{ ms}$, gia nhiệt đoạn nhiệt, Anti-Surge), VCR &amp; Anti-Sulfur (ASTM B809):</strong></p>
+    $$\\text{VCR} = \\frac{R(V_2) - R(V_1)}{R(V_1)\\cdot(V_2 - V_1)}\\times 10^6\\ [\\text{ppm/V}]$$
+    <p>VCR âm ở màng dày trị số lớn do xuyên hầm lượng tử giữa hạt $\\text{RuO}_2$; màng mỏng kim loại có $\\text{VCR} \\approx 0\\text{ ppm/V}$. Khí $\\text{H}_2\\text{S}$/lưu huỳnh ăn mòn điện cực $\\text{Ag}$ thành $\\text{Ag}_2\\text{S}$ không dẫn điện $\\to$ dùng loại Anti-Sulfur chuẩn ASTM B809.</p>
+  `,
+
+  3: `
+    <h3>PHẦN III – MỨC NÂNG CAO 2 (ADVANCED LEVEL 2): Mục 1.12 – 1.15</h3>
+    <h4>1.12 Ảnh hưởng tải lên mạch chia áp</h4>
+    $$V_{\\text{out,loaded}} = V_{\\text{th}}\\cdot\\frac{R_L}{R_L + R_{\\text{th}}}, \\qquad \\epsilon_{\\text{load}} = \\frac{V_{\\text{out,loaded}} - V_{\\text{th}}}{V_{\\text{th}}} = -\\frac{R_{\\text{th}}}{R_{\\text{th}} + R_L}$$
+    <p>Mạch chia áp cứng: để $|\\epsilon_{\\text{load}}| < 1\\%$, thiết kế $R_{\\text{th}} \\le 0.01 R_L$ ($I_{\\text{div}} \\ge 100 I_{\\text{load}}$); thông thường $< 10\\%$ dùng $R_{\\text{th}} \\le 0.1 R_L$. Ngõ vào ADC lấy mẫu nhanh nên dùng Op-Amp buffer.</p>
+
+    <h4>1.13 Phân tích sai số trường hợp xấu nhất (Worst-Case Analysis — WCA)</h4>
+    $$\\delta_{\\text{total}} = \\pm\\left(\\delta_{\\text{init}} + |\\text{TCR}|\\cdot 10^{-6}\\cdot |\\Delta T| + \\delta_{\\text{life}} + \\delta_{\\text{solder}} + |\\text{VCR}|\\cdot 10^{-6}\\cdot |\\Delta V|\\right)$$
+    $$S_{R_1}^{V_{\\text{out}}} = -\\frac{R_1}{R_1 + R_2}, \\qquad S_{R_2}^{V_{\\text{out}}} = +\\frac{R_1}{R_1 + R_2}$$
+    <p>Với mạch chia áp thường: $V_{\\text{out,max}}$ tại $(R_{1,\\min}, R_{2,\\max})$, $V_{\\text{out,min}}$ tại $(R_{1,\\max}, R_{2,\\min})$. Với vòng hồi tiếp $V_{\\text{out}} = V_{\\text{ref}}\\left(1 + \\frac{R_1}{R_2}\\right)$: $V_{\\text{out,max}}$ tại $(R_{1,\\max}, R_{2,\\min})$.</p>
+    <p><strong>Ví dụ 3.1 (Buck $0.800\\text{ V} \\to 12.00\\text{ V}$, $-20^\\circ\\text{C..}+85^\\circ\\text{C}$, $|\Delta T|_{\\max} = 60\\text{ K}$):</strong> Chọn $R_2 = 10.0\\text{ k}\\Omega$, $R_1 = 140\\text{ k}\\Omega$ (E96, $I_{\\text{div}} = 80\\ \\mu\\text{A}$). Phương án A (Thick Film $1\\%$, $100\\text{ ppm/K}$, $0.5\\%$): $\\delta_A = 2.1\\% \\implies [11.539\\text{ V}, 12.480\\text{ V}]$. Phương án B (Thin Film $0.1\\%$, $25\\text{ ppm/K}$, $0.05\\%$): $\\delta_B = 0.3\\% \\implies [11.933\\text{ V}, 12.067\\text{ V}]$ (sai số giảm gần $7.2\\times$).</p>
+
+    <h4>1.14 Thiết kế điện trở Shunt đo dòng và đấu nối Kelvin 4 dây</h4>
+    <p><strong>1.14.1 Đánh đổi SNR &amp; công suất:</strong> Ở $I_{\\min}$, $V_{\\text{shunt,min}} = I_{\\min} R_{\\text{shunt}}$ phải lớn hơn $20\text{–}50\\times$ sai lệch $V_{\\text{OS}}$/nhiễu của CSA; ở $I_{\\max}$, $P_{\\text{shunt}} = I_{\\max}^2 R_{\\text{shunt}}$ phải nằm trong giới hạn derating &amp; tăng nhiệt.</p>
+    <p><strong>1.14.2 Kelvin 4 dây:</strong> Tách cặp dẫn dòng lớn <code>Force+/Force-</code> (mép ngoài pad) khỏi cặp lấy mẫu vi sai <code>Sense+/Sense-</code> (mép trong pad sát hợp kim Shunt, $I_{\\text{sense}}\\approx 0$) để loại bỏ $R_{\\text{trace+solder}}$.</p>
+    <svg viewBox="0 0 640 165" style="width:100%; max-width:640px; background:#091120; border:1px solid #26354d; border-radius:10px; padding:8px; margin:10px 0;">
+      <rect x="20" y="34" width="140" height="36" fill="rgba(245,158,11,0.18)" stroke="#f59e0b" stroke-width="2"/>
+      <text x="90" y="56" fill="#fde68a" font-size="12" font-weight="bold" text-anchor="middle">Force+ (I_load)</text>
+      <rect x="160" y="28" width="36" height="48" fill="none" stroke="#94a3b8" stroke-width="2"/>
+      <rect x="196" y="34" width="248" height="36" fill="rgba(56,189,248,0.18)" stroke="#38bdf8" stroke-width="2"/>
+      <text x="320" y="56" fill="#e0f2fe" font-size="12" font-weight="bold" text-anchor="middle">R_shunt (Manganin)</text>
+      <rect x="444" y="28" width="36" height="48" fill="none" stroke="#94a3b8" stroke-width="2"/>
+      <rect x="480" y="34" width="140" height="36" fill="rgba(245,158,11,0.18)" stroke="#f59e0b" stroke-width="2"/>
+      <text x="550" y="56" fill="#fde68a" font-size="12" font-weight="bold" text-anchor="middle">Force− (I_load)</text>
+
+      <circle cx="196" cy="76" r="4" fill="#10b981"/>
+      <circle cx="444" cy="76" r="4" fill="#10b981"/>
+      <polyline points="196,76 196,125 275,125" fill="none" stroke="#10b981" stroke-width="2"/>
+      <polyline points="444,76 444,125 365,125" fill="none" stroke="#10b981" stroke-width="2"/>
+      <rect x="275" y="108" width="90" height="34" rx="6" fill="#162033" stroke="#38bdf8" stroke-width="2"/>
+      <text x="320" y="129" fill="#38bdf8" font-size="12" font-weight="bold" text-anchor="middle">CSA</text>
+      <text x="196" y="142" fill="#6ee7b7" font-size="11" text-anchor="middle">Sense+ (I_sense ≈ 0)</text>
+      <text x="444" y="142" fill="#6ee7b7" font-size="11" text-anchor="middle">Sense− (I_sense ≈ 0)</text>
+    </svg>
+
+    <h4>1.15 Quy tắc bố trí mạch in PCB</h4>
+    <ul>
+      <li><strong>Clearance &amp; Creepage (IEC 62368-1 / IPC-2221):</strong> Cao áp ($400\text{–}1000\text{ V}$) mắc nối tiếp chuỗi điện trở (ví dụ $4\times 250\\text{ k}\Omega$ vỏ 1206) và phay rãnh không khí dưới bụng để tăng creepage.</li>
+      <li><strong>Quản lý nhiệt:</strong> $70\text{–}85\\%$ nhiệt thoát qua pad hàn xuống mảng đồng và thermal vias; tránh đặt gần tụ hóa (quy tắc Arrhenius), IC Vref hoặc cảm biến nhiệt.</li>
+      <li><strong>Cơ học &amp; hàn:</strong> Đặt trục linh kiện dài song song đường bẻ mạch/mép bắt vít chống nứt gốm (Board Flex); thiết kế pad đối xứng và thermal relief chống Tombstoning.</li>
+    </ul>
+  `,
+
+  4: `
+    <h3>PHẦN IV – MỨC CHUYÊN GIA &amp; BÀI TẬP TỔNG HỢP: Mục 1.16 – 1.19</h3>
+    <h4>1.16 Mô hình ký sinh cao tần, SRF và Hiệu ứng bề mặt</h4>
+    <p><strong>1.16.1 Trở kháng phức ký sinh ($L_s$ nối tiếp, $C_p$ song song):</strong></p>
+    $$Z(j\\omega) = (R + j\\omega L_s)\\parallel \\frac{1}{j\\omega C_p} = \\frac{R + j\\omega L_s}{(1 - \\omega^2 L_s C_p) + j\\omega R C_p}$$
+    $$|Z(\\omega)| = \\sqrt{\\frac{R^2 + (\\omega L_s)^2}{(1 - \\omega^2 L_s C_p)^2 + (\\omega R C_p)^2}}$$
+
+    <p><strong>1.16.2 Tần số tự cộng hưởng (SRF):</strong></p>
+    $$f_{\\text{SRF}} = \\frac{1}{2\\pi\\sqrt{L_s C_p}}$$
+    <p>Với $R \\le \\sqrt{L_s/C_p}$, điện trở mang tính cảm kháng dưới $f_{\\text{SRF}}$ và dung kháng trên $f_{\\text{SRF}}$ ($-20\\text{ dB/decade}$). Với $R > \\sqrt{L_s/C_p}$, suy giảm sớm tại cực $f_p = \\frac{1}{2\\pi R C_p}$.</p>
+
+    <p><strong>1.16.3 Hiệu ứng bề mặt (Skin Effect):</strong></p>
+    $$\\delta = \\sqrt{\\frac{2\\rho}{\\omega\\mu_0\\mu_r}} = \\frac{1}{\\sqrt{\\pi f \\mu_0\\mu_r\\sigma}}, \\qquad R_{\\text{AC}}(f) \\approx R_{\\text{DC}}\\cdot\\frac{r_0}{2\\delta}\\propto\\sqrt{f}$$
+
+    <h4>1.17 Nhiễu vi mô và Hiệu ứng nhiệt điện Seebeck</h4>
+    <ul>
+      <li><strong>Johnson–Nyquist:</strong> $S_v(f) = 4k_B T R$, $e_n = \\sqrt{4k_B T R}$ ($\\approx 4.07\\text{ nV}/\\sqrt{\\text{Hz}}$ cho $1\\text{ k}\\Omega$ ở $300\\text{ K}$), $v_{n,\\text{rms}} = \\sqrt{4k_B T R\\,\\Delta f_{\\text{ENBW}}}$; qua mạch lọc RC bậc nhất: $v_{n,\\text{rms}} = \\sqrt{\\frac{k_B T}{C}}$.</li>
+      <li><strong>Nhiễu vượt mức $1/f$:</strong> $\\text{NI}[\\text{dB}] = 20\\log_{10}\\left(\\frac{v_{1/f,\\text{rms}}[\\mu\\text{V}]}{V_{\\text{DC}}[\\text{V}]}\\right)$ trên 1 decade; $v_{1/f,\\text{rms}} = V_{\\text{DC}}\\cdot 10^{\\text{NI}/20}\\cdot 10^{-6}\\cdot\\sqrt{\\log_{10}(f_H/f_L)}$.</li>
+      <li><strong>Hiệu ứng Seebeck:</strong> $V_{\\text{EMF}} = S_{AB}\\cdot(T_1 - T_2)$.</li>
+    </ul>
+
+    <h4>1.18 Mô hình hóa SPICE (<code>.SUBCKT</code>) và Ví dụ 4.1</h4>
+    <div class="spice-block">* MO HINH SPICE CHUYEN SAU CHO DIEN TRO THUC TE (RF + TCR + VCR + PARASITICS)
+.SUBCKT R_REAL_EXPERT N1 N2 PARAMS: RNOM=1K TC1=25E-6 TC2=0 VCR=-5E-6 LS=1.0N CP=0.08P
+L_PAR N1 N_INT {LS}
+G_RES N_INT N2 VALUE = { V(N_INT, N2) / ( RNOM*(1+TC1*(TEMP-25)+TC2*PWR(TEMP-25,2))*(1+VCR*ABS(V(N_INT,N2))) ) }
+C_PAR N1 N2 {CP}
+.ENDS R_REAL_EXPERT
+
+V_SRC IN 0 AC 1
+X_R1 IN OUT R_REAL_EXPERT PARAMS: RNOM=50 TC1=25E-6 LS=1.2N CP=0.08P
+R_LOAD OUT 0 1G
+.AC DEC 200 1MEG 50G
+.NOISE V(OUT) V_SRC DEC 100 1 10MEG
+.PARAM R_MC={MC(10K,0.01)}
+.STEP PARAM RUN 1 500 1
+.END</div>
+    <p><strong>Ví dụ 4.1 ($0805$, $50\\ \\Omega$, $L_s = 1.2\\text{ nH}$, $C_p = 0.08\\text{ pF}$, $T = 300\\text{ K}$):</strong> $Z_0' = \\sqrt{1.2\\times 10^{-9}/0.08\\times 10^{-12}} \\approx 122.47\\ \\Omega > 50\\ \\Omega$ (cảm kháng dưới SRF), $f_{\\text{SRF}} \\approx 16.24\\text{ GHz}$; $e_n \\approx 0.910\\text{ nV}/\\sqrt{\\text{Hz}}$, trên $\\Delta f = 100\\text{ MHz}$ có $v_{n,\\text{rms}} = 9.10\\ \\mu\\text{V}_{\\text{rms}}$.</li>
+
+    <h4>1.19 Đo kiểm chính xác (4 dây bù nhiệt điện, VNA) và Bảng 1.6 Pháp y linh kiện</h4>
+    <p>$$R_{\\text{DUT}} = \\frac{V_+ - V_-}{2 I_{\\text{test}}}, \\qquad Z_{\\text{DUT,1-port}} = Z_0\\frac{1+S_{11}}{1-S_{11}}, \\qquad Z_{\\text{DUT,series}} = 2Z_0\\frac{1-S_{21}}{S_{21}}, \\qquad Z_{\\text{DUT,shunt}} = \\frac{Z_0}{2}\\frac{S_{21}}{1-S_{21}}$$</p>
+    <table class="data-table">
+      <thead>
+        <tr><th>Dạng hư hỏng</th><th>Dấu hiệu điện</th><th>Bằng chứng vi mô</th><th>Nguyên nhân gốc rễ</th><th>Khắc phục (CAPA)</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Hở mạch, thân cháy đen</td><td>$R\\to\\infty$ (Open)</td><td>Phủ thủy tinh nứt, màng bay hơi</td><td>Quá tải công suất kéo dài ($P > P_{\\text{rated}}$) hoặc hỏng quạt</td><td>Tăng vỏ, derating 50%, mở rộng đồng tản nhiệt.</td></tr>
+        <tr><td>Hở tại rãnh cắt laser, thân không cháy</td><td>$R\\to\\infty$ (Open)</td><td>Vết nóng chảy cục bộ đỉnh rãnh (SEM)</td><td>Xung ngắn hạn (EOS/Surge) vượt $P_{\\text{pulse}}(t_p)$</td><td>Dùng điện trở Anti-Surge không rãnh hoặc nối tiếp nhiều chiếc.</td></tr>
+        <tr><td>Hở sau 3–12 tháng môi trường khí độc</td><td>$R\\to\\infty$ (Open)</td><td>Tinh thể hình kim $\\text{Ag}_2\\text{S}$ tại điện cực (EDS)</td><td>Ăn mòn điện cực bạc bởi khí $\\text{H}_2\\text{S}$/lưu huỳnh</td><td>Dùng loại chống lưu huỳnh ASTM B809 (Anti-Sulfur).</td></tr>
+        <tr><td>Hở gián đoạn, ấn tay dẫn lại</td><td>Chập chờn / Open</td><td>Vết nứt xuyên nền $\\text{Al}_2\\text{O}_3$ hoặc mối hàn</td><td>Ứng suất uốn bo mạch (Board Flex) khi bẻ panel/bắt vít</td><td>Đặt song song rãnh bẻ mạch, dùng Soft Termination.</td></tr>
+        <tr><td>Trôi vượt dung sai ($+5\\%\\text{–}+50\\%$)</td><td>$R > R_{\\max}$</td><td>Oxy hóa màng kim loại hoặc rạn nứt vi mô</td><td>Chạy sát $T_{\\max}$, độ ẩm cao, ăn mòn điện hóa/rò PCB</td><td>Dùng màng mỏng chống ẩm (TaN), phủ Conformal Coating.</td></tr>
+      </tbody>
+    </table>
+
+    <h4>Bài tập tổng hợp cuối chương (4 bài)</h4>
+    <ol>
+      <li><strong>[Cơ bản]</strong> Dây đồng ủ $d = 0.5\\text{ mm}$, $L = 50\\text{ m}$ ở $20^\\circ\\text{C}$ ($\rho_{\\text{Cu}} = 1.68\\times 10^{-8}\\ \\Omega\\cdot\\text{m}$): (a) Tính $R$; (b) Với $I = 2.0\\text{ A}$ trong $10\\text{ phút}$, tính sụt áp, công suất tỏa nhiệt và nhiệt lượng $Q$.</li>
+      <li><strong>[Nâng cao 1]</strong> Vỏ $0805$ có $P_{\\text{rated}} = 0.125\\text{ W}$ @ $70^\\circ\\text{C}$, $V_{\\max} = 150\\text{ V}$, $T_{\\max} = 155^\\circ\\text{C}$: tính $R_{\\text{crit}}$ và điện áp làm việc tối đa cho $R_A = 10\\text{ k}\\Omega$ và $R_B = 470\\text{ k}\\Omega$ tại $T_A = 104^\\circ\\text{C}$.</li>
+      <li><strong>[Nâng cao 2]</strong> Shunt đo dòng BLDC ($I_{\\text{nom}} = 20\\text{ A}$, $I_{\\max} = 40\\text{ A}$, $G = 20\\text{ V/V}$, $V_{\\text{OS,max}} = \\pm 50\\ \\mu\\text{V}$): chọn $R_{\\text{shunt}}$ chuẩn để sai số $V_{\\text{OS}}$ tại $I_{\\text{nom}} < 0.25\\%$ và $P_{\\text{shunt}}(I_{\\max}) \\le 1.6\\text{ W}$.</li>
+      <li><strong>[Chuyên gia]</strong> RF Termination $R = 50\\ \\Omega$, $L_s = 0.8\\text{ nH}$, $C_p = 0.05\\text{ pF}$: tính $f_{\\text{SRF}}$ và phần thực $R_{\\text{eff}}$, phần ảo $X_{\\text{eff}}$ tại $f = 5\\text{ GHz}$.</li>
+    </ol>
+  `
 };
 
-const practiceProblems = [
-  { id: 1, g: 1, q: 'Một lượng điện tích $dq = 15\\text{ mC}$ dịch chuyển đều qua tiết diện ngang của dây dẫn trong khoảng thời gian $dt = 3\\text{ s}$. Tính cường độ dòng điện chạy qua dây dẫn.', s: 'Áp dụng định nghĩa dòng điện: $$I = \\frac{dq}{dt} = \\frac{15 \\times 10^{-3}\\text{ C}}{3\\text{ s}} = 5 \\times 10^{-3}\\text{ A} = 5\\text{ mA}$$' },
-  { id: 2, g: 1, q: 'Để dịch chuyển một điện lượng $q = 0.25\\text{ C}$ giữa hai điểm A và B trong điện trường, lực điện thực hiện công $W = 3.0\\text{ J}$. Tính hiệu điện thế $V_{AB}$.', s: 'Áp dụng công thức (1.1): $$V_{AB} = \\frac{W}{q} = \\frac{3.0\\text{ J}}{0.25\\text{ C}} = 12\\text{ V}$$' },
-  { id: 3, g: 1, q: 'Một điện trở tuyến tính có giá trị $R = 220\\ \\Omega$.<br>a) Tính điện dẫn $G$ của điện trở này.<br>b) Khi đặt vào hai đầu điện trở hiệu điện thế $V = 11\\text{ V}$, tính dòng điện $I$ chạy qua nó.', s: 'a) Điện dẫn: $$G = \\frac{1}{R} = \\frac{1}{220\\ \\Omega} \\approx 4.55\\text{ mS}$$<br>b) Định luật Ohm: $$I = \\frac{V}{R} = \\frac{11\\text{ V}}{220\\ \\Omega} = 0.05\\text{ A} = 50\\text{ mA}$$' },
-  { id: 4, g: 1, q: 'Một dây dẫn bằng đồng ủ ($\\rho_{\\text{Cu}} = 1.68 \\times 10^{-8}\\ \\Omega\\cdot\\text{m}$ ở $20^\\circ\\text{C}$) có chiều dài $L = 25\\text{ m}$ và diện tích tiết diện ngang đều $A = 0.5\\text{ mm}^2$. Tính điện trở $R$ và điện dẫn $G$ của dây ở $20^\\circ\\text{C}$.', s: 'Đổi $A = 0.5 \\times 10^{-6}\\text{ m}^2$.<br>$$R = \\rho\\frac{L}{A} = 1.68 \\times 10^{-8} \\times \\frac{25}{0.5 \\times 10^{-6}} = 0.84\\ \\Omega$$<br>$$G = \\frac{1}{R} = \\frac{1}{0.84} \\approx 1.19\\text{ S}$$' },
-  { id: 5, g: 1, q: 'Một dây nhôm ($\\rho_{\\text{Al}} = 2.65 \\times 10^{-8}\\ \\Omega\\cdot\\text{m}$ ở $20^\\circ\\text{C}$) có đường kính tiết diện tròn $d = 1.0\\text{ mm}$ và điện trở yêu cầu là $R = 1.7\\ \\Omega$. Tính chiều dài $L$ cần dùng của dây nhôm này.', s: 'Bán kính $r = 0.5\\text{ mm} = 5 \\times 10^{-4}\\text{ m}$, tiết diện $A = \\pi r^2 \\approx 7.854 \\times 10^{-7}\\text{ m}^2$.<br>$$L = \\frac{R \\cdot A}{\\rho} = \\frac{1.7 \\times 7.854 \\times 10^{-7}}{2.65 \\times 10^{-8}} \\approx 50.38\\text{ m}$$' },
-  { id: 6, g: 1, q: 'Một khối vật liệu hình trụ có chiều dài $L = 4\\text{ cm}$, tiết diện $A = 2 \\times 10^{-5}\\text{ m}^2$. Khi đặt điện áp $10\\text{ V}$ vào hai đầu thì dòng điện chạy qua là $2\\text{ mA}$. Tính điện trở suất $\\rho$ và độ dẫn điện $\\sigma$ của vật liệu.', s: '$$R = \\frac{V}{I} = \\frac{10}{2 \\times 10^{-3}} = 5000\\ \\Omega$$<br>$$\\rho = R\\frac{A}{L} = 5000 \\times \\frac{2 \\times 10^{-5}}{0.04} = 2.5\\ \\Omega\\cdot\\text{m}, \\qquad \\sigma = \\frac{1}{\\rho} = 0.4\\text{ S/m}$$' },
-  { id: 7, g: 1, q: 'So sánh điện trở của hai dây đồng cùng vật liệu và cùng chiều dài, nhưng dây thứ nhất có đường kính $d_1 = 0.4\\text{ mm}$ và dây thứ hai có đường kính $d_2 = 1.2\\text{ mm}$. Tính tỷ số $R_1 / R_2$.', s: 'Vì cùng $\\rho, L$ nên $R$ tỷ lệ nghịch với $A \\propto d^2$:<br>$$\\frac{R_1}{R_2} = \\left(\\frac{d_2}{d_1}\\right)^2 = \\left(\\frac{1.2}{0.4}\\right)^2 = 9$$' },
-  { id: 8, g: 1, q: 'Một dây dẫn hợp kim Nichrome ($\\rho = 1.10 \\times 10^{-6}\\ \\Omega\\cdot\\text{m}$) có chiều dài $L = 2\\text{ m}$ và tiết diện $A = 1.1 \\times 10^{-6}\\text{ m}^2$. Nếu kéo dãn đều dây này sao cho chiều dài tăng gấp $3$ lần (thể tích không đổi), tính điện trở mới của dây.', s: 'Ban đầu $R_0 = \\rho\\frac{L}{A} = 2.0\\ \\Omega$. Khi $L\' = 3L$, $A\' = A/3$:<br>$$R\' = \\rho\\frac{3L}{A/3} = 9 R_0 = 18\\ \\Omega$$' },
-  { id: 9, g: 1, q: 'Một điện trở tuyến tính có dòng điện $I = 25\\text{ mA}$ khi điện áp đặt vào là $V = 5\\text{ V}$. Nếu tăng điện áp lên $12\\text{ V}$ (giữ nhiệt độ không đổi), dòng điện mới là bao nhiêu? Giải thích tại sao $R$ không đổi.', s: '$$R = \\frac{5}{0.025} = 200\\ \\Omega \\implies I_2 = \\frac{12}{200} = 60\\text{ mA}$$<br>Với điện trở tuyến tính (Ohmic) ở nhiệt độ không đổi, tỷ số $V/I$ là hằng số.' },
-  { id: 10, g: 1, q: 'Một dây dẫn kim loại có chiều dòng điện quy ước hướng từ trái sang phải.<br>a) Chiều dịch chuyển trôi của electron tự do là chiều nào?<br>b) Nếu trong $4\\text{ s}$ có $5 \\times 10^{19}$ electron đi qua tiết diện ngang ($|q_e| = 1.602 \\times 10^{-19}\\text{ C}$), tính dòng trung bình.', s: 'a) Electron mang điện âm nên trôi ngược chiều quy ước: <strong>từ phải sang trái</strong>.<br>b) $$q = 5 \\times 10^{19} \\times 1.602 \\times 10^{-19} = 8.01\\text{ C} \\implies I = \\frac{8.01}{4} \\approx 2.00\\text{ A}$$' },
-  { id: 11, g: 2, q: 'Một điện trở $R = 470\\ \\Omega$ có dòng điện một chiều $I = 30\\text{ mA}$ chạy qua. Tính công suất tỏa nhiệt $P$ trên điện trở và nhiệt lượng $Q$ tỏa ra trong $5\\text{ phút}$.', s: '$$P = I^2 R = (0.03)^2 \\times 470 = 0.423\\text{ W}$$<br>$$Q = P \\cdot t = 0.423 \\times 300 = 126.9\\text{ J}$$' },
-  { id: 12, g: 2, q: 'Một điện trở $R = 1.2\\text{ k}\\Omega$ chịu hiệu điện thế $V = 24\\text{ V}$ liên tục. Tính công suất tiêu tán $P$ của điện trở.', s: '$$P = \\frac{V^2}{R} = \\frac{24^2}{1200} = \\frac{576}{1200} = 0.48\\text{ W}$$' },
-  { id: 13, g: 2, q: 'Một điện trở công suất $R = 10\\ \\Omega$ có dòng $i(t) = 2\\sin(100\\pi t)\\text{ (A)}$ chạy qua trong $t = 0.02\\text{ s}$ (1 chu kỳ). Tính nhiệt lượng $Q$ tỏa ra.', s: '$$Q = \\int_{0}^{0.02} i^2(t)R\\,dt = 40 \\int_{0}^{0.02} \\frac{1 - \\cos(200\\pi t)}{2}\\,dt = 20 \\times 0.02 = 0.4\\text{ J}$$' },
-  { id: 14, g: 2, q: 'Một điện trở tiêu tán công suất $P = 0.4\\text{ W}$ ở nhiệt độ môi trường $T_A = 45^\\circ\\text{C}$, biết $R_{\\theta JA} = 180^\\circ\\text{C/W}$. Tính nhiệt độ bề mặt thân $T_{\\text{body}}$.', s: '$$T_{\\text{body}} = T_A + P \\cdot R_{\\theta JA} = 45 + 0.4 \\times 180 = 117^\\circ\\text{C}$$' },
-  { id: 15, g: 2, q: 'Một điện trở có $R_{\\theta JA} = 120^\\circ\\text{C/W}$ ở $T_A = 50^\\circ\\text{C}$. Nếu $T_{\\text{body,max}} = 122^\\circ\\text{C}$, tính công suất tiêu tán tối đa cho phép $P_{\\max}$.', s: '$$P_{\\max} = \\frac{T_{\\text{body,max}} - T_A}{R_{\\theta JA}} = \\frac{122 - 50}{120} = 0.6\\text{ W}$$' },
-  { id: 16, g: 2, q: 'Điện trở $R = 330\\ \\Omega$ có dòng tối đa $I_{\\max} = 40\\text{ mA}$. Áp dụng quy tắc 50% derating để chọn công suất danh định chuẩn cắm lỗ phù hợp.', s: '$$P_{\\text{calc,max}} = (0.04)^2 \\times 330 = 0.528\\text{ W}$$<br>$$P_{\\text{rated,min}} = 2 \\times 0.528 = 1.056\\text{ W} \\implies \\text{Chọn } \\mathbf{2\\text{ W}}$$' },
-  { id: 17, g: 2, q: 'Một điện trở $R = 2.2\\text{ k}\\Omega$ chịu điện áp cực đại $V_{\\max} = 30\\text{ V}$. Tính công suất tiêu tán tối đa và chọn công suất danh định chuẩn theo quy tắc $2\\times$.', s: '$$P_{\\text{calc,max}} = \\frac{30^2}{2200} \\approx 0.409\\text{ W} \\implies P_{\\text{rated,min}} \\approx 0.818\\text{ W} \\implies \\text{Chọn } \\mathbf{1\\text{ W}}$$' },
-  { id: 18, g: 2, q: 'Một điện trở cắm lỗ $0.25\\text{ W}$ đang hoạt động với công suất $P = 0.30\\text{ W}$.<br>a) Tính hệ số tải phần trăm.<br>b) Tại sao linh kiện có nguy cơ hỏng sớm?', s: 'a) Hệ số tải $= \\frac{0.30}{0.25} = 120\\%$.<br>b) Linh kiện đang <strong>quá tải công suất</strong> ($P > P_{\\text{rated}}$), gây tăng nhiệt thân mạnh, trôi giá trị, nứt mối hàn và cháy xém PCB.' },
-  { id: 19, g: 2, q: 'Hệ thống 24/7 trong vỏ kín cần điện trở có $P_{\\text{calc,max}} = 0.35\\text{ W}$ với hệ số an toàn $3.0\\times$. Tính công suất danh định tối thiểu và chọn mức chuẩn cắm lỗ.', s: '$$P_{\\text{rated,min}} = 3.0 \\times 0.35 = 1.05\\text{ W} \\implies \\text{Chọn } \\mathbf{2\\text{ W}}$$' },
-  { id: 20, g: 2, q: 'Điện trở $R = 100\\ \\Omega$ chịu dòng $I_1 = 0.2\\text{ A}$ trong $10\\text{ s}$, sau đó tăng lên $I_2 = 0.4\\text{ A}$ trong $5\\text{ s}$. Tính tổng nhiệt lượng tỏa ra.', s: '$$Q_1 = (0.2)^2 \\times 100 \\times 10 = 40\\text{ J}, \\qquad Q_2 = (0.4)^2 \\times 100 \\times 5 = 80\\text{ J}$$<br>$$Q_{\\text{total}} = 40 + 80 = 120\\text{ J}$$' },
-  { id: 21, g: 3, q: 'Ba điện trở $R_1 = 150\\ \\Omega$, $R_2 = 330\\ \\Omega$, $R_3 = 520\\ \\Omega$ mắc nối tiếp với nguồn DC $20\\text{ V}$. Tính $R_{\\text{eq}}$, dòng $I$ và sụt áp $V_1, V_2, V_3$.', s: '$$R_{\\text{eq}} = 150 + 330 + 520 = 1000\\ \\Omega, \\qquad I = \\frac{20}{1000} = 20\\text{ mA}$$<br>$$V_1 = 3.0\\text{ V}, \\quad V_2 = 6.6\\text{ V}, \\quad V_3 = 10.4\\text{ V}$$' },
-  { id: 22, g: 3, q: 'Dùng quy tắc chia áp để tính điện áp rơi trên $R_2 = 6.8\\text{ k}\\Omega$ trong mạch nối tiếp gồm $R_1 = 3.2\\text{ k}\\Omega$ và $R_2 = 6.8\\text{ k}\\Omega$ với nguồn $V_{\\text{in}} = 15\\text{ V}$.', s: '$$V_{R2} = 15 \\times \\frac{6.8}{3.2 + 6.8} = 10.2\\text{ V}$$' },
-  { id: 23, g: 3, q: 'Hai điện trở $R_1 = 600\\ \\Omega$ và $R_2 = 300\\ \\Omega$ mắc song song. Tính $R_{\\text{eq}}$.', s: '$$R_{\\text{eq}} = \\frac{600 \\times 300}{600 + 300} = 200\\ \\Omega$$' },
-  { id: 24, g: 3, q: 'Ba điện trở $R_1 = 100\\ \\Omega$, $R_2 = 200\\ \\Omega$, $R_3 = 300\\ \\Omega$ mắc song song. Tính $R_{\\text{eq}}$.', s: '$$\\frac{1}{R_{\\text{eq}}} = \\frac{1}{100} + \\frac{1}{200} + \\frac{1}{300} = \\frac{11}{600} \\implies R_{\\text{eq}} \\approx 54.55\\ \\Omega$$' },
-  { id: 25, g: 3, q: 'Dòng tổng $I_{\\text{total}} = 90\\text{ mA}$ đi vào nút phân nhánh song song $R_1 = 200\\ \\Omega$ và $R_2 = 400\\ \\Omega$. Dùng quy tắc chia dòng tính $I_1, I_2$.', s: '$$I_1 = 90 \\times \\frac{400}{200+400} = 60\\text{ mA}, \\qquad I_2 = 90 \\times \\frac{200}{200+400} = 30\\text{ mA}$$' },
-  { id: 26, g: 3, q: 'Bốn điện trở giống hệt nhau $R = 480\\ \\Omega$ mắc song song. Tính $R_{\\text{eq}}$.', s: '$$R_{\\text{eq}} = \\frac{R}{N} = \\frac{480}{4} = 120\\ \\Omega$$' },
-  { id: 27, g: 3, q: 'Nguồn $V_S = 18\\text{ V}$ nối tiếp $R_1 = 150\\ \\Omega$ tới nút A. Từ A xuống đất có 2 nhánh song song $R_2 = 600\\ \\Omega$ và $R_3 = 300\\ \\Omega$. Tính $R_{\\text{total}}, I_{\\text{total}}$ và $V_A$.', s: '$$R_{23} = 200\\ \\Omega \\implies R_{\\text{total}} = 150 + 200 = 350\\ \\Omega$$<br>$$I_{\\text{total}} = \\frac{18}{350} \\approx 51.43\\text{ mA}, \\qquad V_A = 18 \\times \\frac{200}{350} \\approx 10.29\\text{ V}$$' },
-  { id: 28, g: 3, q: 'Với mạch ở Câu 27, tính dòng qua $R_2, R_3$ và kiểm tra bảo toàn công suất $\\sum P_k = V_S I_{\\text{total}}$.', s: '$$I_2 = \\frac{72/7}{600} \\approx 17.14\\text{ mA}, \\qquad I_3 = \\frac{72/7}{300} \\approx 34.29\\text{ mA}$$<br>$$\\sum P_k \\approx 0.3967 + 0.1763 + 0.3527 = 0.9257\\text{ W} = V_S I_{\\text{total}}$$' },
-  { id: 29, g: 3, q: 'Mạch hỗn hợp gồm $R_1 = 200\\ \\Omega$ nối tiếp $(R_2 \\parallel R_3)$ với $R_2 = R_3 = 400\\ \\Omega$, nguồn $V_S = 12\\text{ V}$. Tính dòng qua $R_2$.', s: '$$R_{23} = 200\\ \\Omega \\implies R_{\\text{eq}} = 400\\ \\Omega \\implies I_{\\text{total}} = 30\\text{ mA} \\implies I_2 = 15\\text{ mA}$$' },
-  { id: 30, g: 3, q: 'Mạch chia áp gồm $R_1$ (từ $V_{\\text{in}} = 10\\text{ V}$ tới nút ra) và $R_2 = 3.0\\text{ k}\\Omega$ (xuống đất). Biết $V_{\\text{out}} = 2.5\\text{ V}$. Tìm $R_1$.', s: '$$2.5 = 10 \\cdot \\frac{3.0}{R_1 + 3.0} \\implies R_1 + 3.0 = 12.0\\text{ k}\\Omega \\implies R_1 = 9.0\\text{ k}\\Omega$$' },
-  { id: 31, g: 3, q: 'Hai điện trở mắc song song có $R_{\\text{eq}} = 120\\ \\Omega$. Biết $R_1 = 300\\ \\Omega$, tìm $R_2$.', s: '$$120 = \\frac{300 R_2}{300 + R_2} \\implies 180 R_2 = 36\\,000 \\implies R_2 = 200\\ \\Omega$$' },
-  { id: 32, g: 3, q: 'Mạch gồm $R_1 = 100\\ \\Omega$ nối tiếp $(R_2 \\parallel R_3)$ với $R_2 = 600\\ \\Omega, R_3 = 1200\\ \\Omega$, nguồn $V_S = 24\\text{ V}$. Tính sụt áp trên $R_1$ và công suất trên $R_2$.', s: '$$R_{23} = 400\\ \\Omega \\implies R_{\\text{eq}} = 500\\ \\Omega \\implies I_{\\text{total}} = 48\\text{ mA}$$<br>$$V_{R1} = 4.8\\text{ V}, \\qquad V_{23} = 19.2\\text{ V} \\implies P_2 = \\frac{19.2^2}{600} = 0.6144\\text{ W}$$' },
-  { id: 33, g: 4, q: 'Đọc giá trị danh định và khoảng sai số của điện trở 4 vạch: <strong>Đỏ – Tím – Cam – Vàng kim</strong>.', s: 'Đỏ (2), Tím (7), Cam ($\\times 10^3$), Vàng kim ($\\pm 5\\%$): $$R = 27\\text{ k}\\Omega \\pm 5\\% \\quad [25.65\\text{ k}\\Omega,\\; 28.35\\text{ k}\\Omega]$$' },
-  { id: 34, g: 4, q: 'Đọc giá trị danh định và khoảng sai số của điện trở 4 vạch: <strong>Nâu – Đen – Nâu – Bạc</strong>.', s: 'Nâu (1), Đen (0), Nâu ($\\times 10$), Bạc ($\\pm 10\\%$): $$R = 100\\ \\Omega \\pm 10\\% \\quad [90\\ \\Omega,\\; 110\\ \\Omega]$$' },
-  { id: 35, g: 4, q: 'Xác định giá trị, sai số và TCR của điện trở 6 vạch: <strong>Nâu – Đen – Đen – Đỏ – Nâu – Đỏ</strong>.', s: '100 $\\times 10^2 = 10\\text{ k}\\Omega$, sai số Nâu ($\\pm 1\\%$), TCR Đỏ ($50\\text{ ppm/K}$).' },
-  { id: 36, g: 4, q: 'Một điện trở 4 vạch có giá trị $4.7\\ \\Omega \\pm 5\\%$. Viết thứ tự màu từ trái sang phải.', s: '4 (Vàng), 7 (Tím), $\\times 10^{-1}$ (Vàng kim), $\\pm 5\\%$ (Vàng kim) $\\implies$ <strong>Vàng – Tím – Vàng kim – Vàng kim</strong>.' },
-  { id: 37, g: 4, q: 'Giải mã SMD 3 chữ số: a) <code>472</code> &nbsp; b) <code>4R7</code> &nbsp; c) <code>100</code> &nbsp; d) <code>000</code>.', s: 'a) $47 \\times 10^2 = 4.7\\text{ k}\\Omega$ &nbsp;|&nbsp; b) $4.7\\ \\Omega$ &nbsp;|&nbsp; c) $10 \\times 10^0 = 10\\ \\Omega$ &nbsp;|&nbsp; d) $0\\ \\Omega$ (jumper).' },
-  { id: 38, g: 4, q: 'Giải mã SMD 4 chữ số: a) <code>1002</code> &nbsp; b) <code>4991</code> &nbsp; c) <code>0R10</code> &nbsp; d) <code>2200</code>.', s: 'a) $10.0\\text{ k}\\Omega$ &nbsp;|&nbsp; b) $4.99\\text{ k}\\Omega$ &nbsp;|&nbsp; c) $0.10\\ \\Omega$ &nbsp;|&nbsp; d) $220\\ \\Omega$.' },
-  { id: 39, g: 4, q: 'Giải mã SMD vỏ 0603 chuẩn EIA-96: a) <code>01C</code> &nbsp; b) <code>68X</code> (biết 01→100, 68→499, C→$10^2$, X→$10^{-1}$).', s: 'a) $100 \\times 10^2 = 10.0\\text{ k}\\Omega$ &nbsp;|&nbsp; b) $499 \\times 0.1 = 49.9\\ \\Omega$.' },
-  { id: 40, g: 4, q: 'Tính công bội $q$ của chuỗi chuẩn E12 và E24.', s: '$$q_{\\text{E12}} = 10^{1/12} \\approx 1.211, \\qquad q_{\\text{E24}} = 10^{1/24} \\approx 1.101$$' },
-  { id: 41, g: 4, q: 'Với $R_0 = 10\\ \\Omega, N = 12$ (E12), tính giá trị lý thuyết $R_k = R_0 \\cdot 10^{k/N}$ tại $k = 0, 3, 6$.', s: '$k=0: 10.0\\ \\Omega$ | $k=3: 17.8\\ \\Omega$ (chuẩn $18\\ \\Omega$) | $k=6: 31.6\\ \\Omega$ (chuẩn $33\\ \\Omega$).' },
-  { id: 42, g: 4, q: 'Giá trị đo thực tế $R_{\\text{meas}} = 10.45\\text{ k}\\Omega$ có đạt chuẩn $10\\text{ k}\\Omega \\pm 5\\%$ và $\\pm 1\\%$ không?', s: 'Loại $\\pm 5\\%$: $[9.5, 10.5]\\text{ k}\\Omega \\implies$ <strong>Đạt</strong>.<br>Loại $\\pm 1\\%$: $[9.9, 10.1]\\text{ k}\\Omega \\implies$ <strong>Không đạt</strong>.' },
-  { id: 43, g: 4, q: 'Đọc giá trị và khoảng dung sai của điện trở 5 vạch: <strong>Vàng – Tím – Đen – Đen – Nâu</strong>.', s: '470 $\\times 10^0 = 470\\ \\Omega \\pm 1\\%$, dải $[465.3\\ \\Omega,\\; 474.7\\ \\Omega]$.' },
-  { id: 44, g: 4, q: 'Trên PCB có điện trở dán mã <code>2R20</code>. Giá trị điện trở là bao nhiêu?', s: 'Chữ <code>R</code> là dấu thập phân $\\implies \\mathbf{2.20\\ \\Omega}$.' },
-  { id: 45, g: 4, q: 'Liệt kê các giá trị chuỗi E12 thuộc thập kỷ từ $100\\ \\Omega$ đến dưới $1000\\ \\Omega$.', s: '$100, 120, 150, 180, 220, 270, 330, 390, 470, 560, 680, 820\\ (\\Omega)$.' },
-  { id: 46, g: 5, q: 'Phân biệt ký hiệu <strong>điện trở cố định</strong> và <strong>chiết áp</strong> giữa chuẩn <strong>IEC 60617</strong> và <strong>IEEE/ANSI</strong>.', s: '<strong>Cố định:</strong> IEC dùng hình chữ nhật; IEEE/ANSI dùng đường ziczac.<br><strong>Chiết áp:</strong> cả hai đều thêm mũi tên trượt chỉ vào thân điện trở tương ứng.' },
-  { id: 47, g: 5, q: 'Làm thế nào phân biệt ký hiệu <strong>Quang trở (LDR)</strong> và <strong>Varistor (VDR/MOV)</strong> trong cùng chuẩn IEC 60617?', s: '<strong>LDR:</strong> có 2 mũi tên hướng vào thân (ánh sáng).<br><strong>Varistor:</strong> có đường đặc tuyến phi tuyến kèm nhãn điện áp ($U$ hoặc $V$).' },
-  { id: 48, g: 5, q: 'Nguồn DC $V_S = 30\\text{ V}$ cấp cho $R_1 = 200\\ \\Omega$ nối tiếp $(R_2 \\parallel R_3)$ với $R_2 = 600\\ \\Omega, R_3 = 1200\\ \\Omega$. Tính $R_{\\text{eq}}, I_{\\text{total}}$ và công suất trên $R_1$.', s: '$$R_{23} = 400\\ \\Omega \\implies R_{\\text{eq}} = 600\\ \\Omega \\implies I_{\\text{total}} = 50\\text{ mA}$$<br>$$P_1 = (0.05)^2 \\times 200 = 0.50\\text{ W}$$' },
-  { id: 49, g: 5, q: 'Dây đồng ủ $d = 0.5\\text{ mm}, L = 50\\text{ m}$ ở $20^\\circ\\text{C}$. Khi $I = 2.0\\text{ A}$ trong $10\\text{ phút}$, tính $R$, sụt áp $V$, công suất $P$ và nhiệt lượng $Q$.', s: '$$A \\approx 1.9635 \\times 10^{-7}\\text{ m}^2 \\implies R \\approx 4.278\\ \\Omega$$<br>$$V \\approx 8.56\\text{ V}, \\quad P \\approx 17.11\\text{ W}, \\quad Q \\approx 10.27\\text{ kJ}$$' },
-  { id: 50, g: 5, q: 'Điện trở 4 vạch <strong>Cam – Cam – Đỏ – Vàng kim</strong> mắc nối tiếp với điện trở SMD <code>332</code> vào nguồn DC $13.2\\text{ V}$. Tính giá trị từng điện trở, $R_{\\text{eq}}$ và sụt áp trên mỗi điện trở.', s: '$R_1 = 3.3\\text{ k}\\Omega$, $R_2 = 3.3\\text{ k}\\Omega \\implies R_{\\text{eq}} = 6.6\\text{ k}\\Omega$.<br>Vì $R_1 = R_2$ nên áp chia đều: $V_1 = V_2 = 6.6\\text{ V}$.' }
+function renderTheory(tier, btn) {
+  document.querySelectorAll('.tier-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const box = document.getElementById('theoryBox');
+  box.innerHTML = theoryTiers[tier] || theoryTiers[1];
+  renderMathSafe(box);
+}
+
+/* ================= 50 BASIC ESSAY QUESTIONS (GROUPS 1-5) ================= */
+const basicQuestions = [
+  { id: 1, g: 1, t: "Nhóm 1 • Cơ bản", q: "Một lượng điện tích $dq = 15\\text{ mC}$ dịch chuyển đều qua tiết diện ngang của dây dẫn trong khoảng thời gian $dt = 3\\text{ s}$. Tính cường độ dòng điện chạy qua dây dẫn.", a: "$$I = \\frac{dq}{dt} = \\frac{15 \\times 10^{-3}\\text{ C}}{3\\text{ s}} = 5 \\times 10^{-3}\\text{ A} = 5\\text{ mA}$$" },
+  { id: 2, g: 1, t: "Nhóm 1 • Cơ bản", q: "Để dịch chuyển một điện lượng $q = 0.25\\text{ C}$ giữa hai điểm A và B trong điện trường, lực điện thực hiện công $W = 3.0\\text{ J}$. Tính hiệu điện thế $V_{AB}$.", a: "$$V_{AB} = \\frac{W}{q} = \\frac{3.0\\text{ J}}{0.25\\text{ C}} = 12\\text{ V}$$" },
+  { id: 3, g: 1, t: "Nhóm 1 • Cơ bản", q: "Một điện trở tuyến tính có giá trị $R = 220\\ \\Omega$. a) Tính điện dẫn $G$. b) Khi đặt hiệu điện thế $V = 11\\text{ V}$, tính dòng điện $I$.", a: "a) $G = \\frac{1}{220} \\approx 4.545\\text{ mS}$.<br>b) $I = \\frac{11}{220} = 0.05\\text{ A} = 50\\text{ mA}$." },
+  { id: 4, g: 1, t: "Nhóm 1 • Cơ bản", q: "Dây đồng ủ ($\\rho_{\\text{Cu}} = 1.68 \\times 10^{-8}\\ \\Omega\\cdot\\text{m}$ ở $20^\\circ\\text{C}$) dài $L = 25\\text{ m}$, tiết diện $A = 0.5\\text{ mm}^2$. Tính điện trở $R$ và điện dẫn $G$.", a: "$$R = 1.68\\times 10^{-8}\\times \\frac{25}{0.5\\times 10^{-6}} = 0.84\\ \\Omega, \\qquad G = \\frac{1}{0.84} \\approx 1.19\\text{ S}$$" },
+  { id: 5, g: 1, t: "Nhóm 1 • Cơ bản", q: "Dây nhôm ($\\rho_{\\text{Al}} = 2.65 \\times 10^{-8}\\ \\Omega\\cdot\\text{m}$) đường kính $d = 1.0\\text{ mm}$, điện trở $R = 1.7\\ \\Omega$. Tính chiều dài $L$.", a: "$A = \\pi(0.5\\times 10^{-3})^2 \\approx 7.854\\times 10^{-7}\\text{ m}^2 \\implies L = \\frac{1.7\\times 7.854\\times 10^{-7}}{2.65\\times 10^{-8}} \\approx 50.38\\text{ m}$." },
+  { id: 6, g: 1, t: "Nhóm 1 • Cơ bản", q: "Khối trụ dài $L = 4\\text{ cm}$, tiết diện $A = 2\\times 10^{-5}\\text{ m}^2$. Đặt $10\\text{ V}$ thì dòng là $2\\text{ mA}$. Tính $\\rho$ và $\\sigma$.", a: "$R = 10 / 0.002 = 5000\\ \\Omega \\implies \\rho = 5000\\times \\frac{2\\times 10^{-5}}{0.04} = 2.5\\ \\Omega\\cdot\\text{m}$, $\\sigma = 0.4\\text{ S/m}$." },
+  { id: 7, g: 1, t: "Nhóm 1 • Cơ bản", q: "Hai dây đồng cùng chiều dài có đường kính $d_1 = 0.4\\text{ mm}$ và $d_2 = 1.2\\text{ mm}$. Tính tỷ số $\\frac{R_1}{R_2}$.", a: "$$\\frac{R_1}{R_2} = \\left(\\frac{d_2}{d_1}\\right)^2 = \\left(\\frac{1.2}{0.4}\\right)^2 = 9$$" },
+  { id: 8, g: 1, t: "Nhóm 1 • Cơ bản", q: "Dây Nichrome ($\\rho = 1.10\\times 10^{-6}\\ \\Omega\\cdot\\text{m}$) dài $L = 2\\text{ m}$, tiết diện $A = 1.1\\times 10^{-6}\\text{ m}^2$ được kéo dãn dài gấp $3$ lần (thể tích không đổi). Tính điện trở mới.", a: "$R_0 = 2.0\\ \\Omega$. Chiều dài tăng $3\\times$, tiết diện giảm $3\\times \\implies R' = 9 R_0 = 18\\ \\Omega$." },
+  { id: 9, g: 1, t: "Nhóm 1 • Cơ bản", q: "Điện trở tuyến tính có $I = 25\\text{ mA}$ khi $V = 5\\text{ V}$. Tăng lên $12\\text{ V}$ (nhiệt độ không đổi), dòng điện mới là bao nhiêu?", a: "$R = 5 / 0.025 = 200\\ \\Omega \\implies I_2 = 12 / 200 = 0.06\\text{ A} = 60\\text{ mA}$. Với điện trở Ohmic ở nhiệt độ không đổi, tỷ số $V/I$ không đổi nên $R$ giữ nguyên." },
+  { id: 10, g: 1, t: "Nhóm 1 • Cơ bản", q: "Dòng quy ước chạy từ trái sang phải. a) Chiều trôi của electron? b) Trong $4\\text{ s}$ có $5\\times 10^{19}$ electron qua tiết diện, tính dòng trung bình.", a: "a) Từ phải sang trái.<br>b) $q = 5\\times 10^{19}\\times 1.602\\times 10^{-19} = 8.01\\text{ C} \\implies I = 8.01 / 4 \\approx 2.00\\text{ A}$." },
+
+  { id: 11, g: 2, t: "Nhóm 2 • Joule & Derating", q: "Điện trở $R = 470\\ \\Omega$ có dòng $I = 30\\text{ mA}$ chạy qua. Tính công suất tỏa nhiệt $P$ và nhiệt lượng $Q$ trong $5\\text{ phút}$.", a: "$P = (0.03)^2\\times 470 = 0.423\\text{ W}$; $Q = 0.423\\times 300 = 126.9\\text{ J}$." },
+  { id: 12, g: 2, t: "Nhóm 2 • Joule & Derating", q: "Điện trở $R = 1.2\\text{ k}\\Omega$ chịu áp $V = 24\\text{ V}$ liên tục. Tính công suất tiêu tán $P$.", a: "$$P = \\frac{24^2}{1200} = 0.48\\text{ W}$$" },
+  { id: 13, g: 2, t: "Nhóm 2 • Joule & Derating", q: "Dòng $i(t) = 2\\sin(100\\pi t)\\text{ (A)}$ qua $R = 10\\ \\Omega$ trong $t = 0.02\\text{ s}$. Tính nhiệt lượng $Q$.", a: "$$Q = \\int_0^{0.02} 4\\sin^2(100\\pi t)\\cdot 10\\,dt = 20\\times 0.02 = 0.4\\text{ J}$$" },
+  { id: 14, g: 2, t: "Nhóm 2 • Joule & Derating", q: "Công suất $P = 0.4\\text{ W}$, $T_A = 45^\\circ\\text{C}$, $R_{\\theta JA} = 180^\\circ\\text{C/W}$. Tính nhiệt độ thân $T_{\\text{body}}$.", a: "$$T_{\\text{body}} = 45 + 0.4\\times 180 = 117^\\circ\\text{C}$$" },
+  { id: 15, g: 2, t: "Nhóm 2 • Joule & Derating", q: "$R_{\\theta JA} = 120^\\circ\\text{C/W}$, $T_A = 50^\\circ\\text{C}$, $T_{\\text{body,max}} = 122^\\circ\\text{C}$. Tính công suất tối đa $P_{\\max}$.", a: "$$P_{\\max} = \\frac{122 - 50}{120} = 0.6\\text{ W}$$" },
+  { id: 16, g: 2, t: "Nhóm 2 • Joule & Derating", q: "$R = 330\\ \\Omega$, $I_{\\max} = 40\\text{ mA}$. Chọn công suất cắm lỗ chuẩn theo quy tắc 50% derating.", a: "$P_{\\text{calc}} = (0.04)^2\\times 330 = 0.528\\text{ W} \\implies P_{\\text{rated,min}} = 1.056\\text{ W} \\implies$ chọn **$2\\text{ W}$**." },
+  { id: 17, g: 2, t: "Nhóm 2 • Joule & Derating", q: "$R = 2.2\\text{ k}\\Omega$, $V_{\\max} = 30\\text{ V}$. Tính công suất tối đa và chọn mức cắm lỗ chuẩn theo quy tắc $2\\times$.", a: "$P_{\\text{calc}} = 30^2/2200 \\approx 0.409\\text{ W} \\implies P_{\\text{rated,min}} \\approx 0.818\\text{ W} \\implies$ chọn **$1\\text{ W}$**." },
+  { id: 18, g: 2, t: "Nhóm 2 • Joule & Derating", q: "Điện trở $0.25\\text{ W}$ chạy ở $P = 0.30\\text{ W}$. a) Hệ số tải %? b) Vì sao dễ hỏng sớm?", a: "a) $0.30 / 0.25 = 120\\%$.<br>b) Quá tải công suất ($>100\\%$, vượt ngưỡng derating $\\le 50\\%$), nhiệt cao gây trôi trị số, nứt mối hàn, cháy PCB." },
+  { id: 19, g: 2, t: "Nhóm 2 • Joule & Derating", q: "Hệ thống chạy $24/7$ vỏ kín có $P_{\\text{calc,max}} = 0.35\\text{ W}$, hệ số an toàn $3.0\\times$. Chọn mức cắm lỗ chuẩn.", a: "$P_{\\text{rated,min}} = 3.0\\times 0.35 = 1.05\\text{ W} \\implies$ chọn **$2\\text{ W}$**." },
+  { id: 20, g: 2, t: "Nhóm 2 • Joule & Derating", q: "$R = 100\\ \\Omega$ mang $I_1 = 0.2\\text{ A}$ trong $10\\text{ s}$, sau đó $I_2 = 0.4\\text{ A}$ trong $5\\text{ s}$. Tính tổng nhiệt lượng $Q$.", a: "$$Q = (0.2)^2\\times 100\\times 10 + (0.4)^2\\times 100\\times 5 = 40 + 80 = 120\\text{ J}$$" },
+
+  { id: 21, g: 3, t: "Nhóm 3 • Mạch Điện", q: "$R_1 = 150\\ \\Omega, R_2 = 330\\ \\Omega, R_3 = 520\\ \\Omega$ nối tiếp với $V_{\\text{total}} = 20\\text{ V}$. Tính $R_{\\text{eq}}$, $I$, và $V_1, V_2, V_3$.", a: "$R_{\\text{eq}} = 1000\\ \\Omega$, $I = 20\\text{ mA}$; $V_1 = 3.0\\text{ V}, V_2 = 6.6\\text{ V}, V_3 = 10.4\\text{ V}$." },
+  { id: 22, g: 3, t: "Nhóm 3 • Mạch Điện", q: "Chia áp nối tiếp $R_1 = 3.2\\text{ k}\\Omega$, $R_2 = 6.8\\text{ k}\\Omega$, nguồn $V_{\\text{in}} = 15\\text{ V}$. Tính $V_{R2}$.", a: "$$V_{R2} = 15\\times \\frac{6.8}{3.2 + 6.8} = 10.2\\text{ V}$$" },
+  { id: 23, g: 3, t: "Nhóm 3 • Mạch Điện", q: "$R_1 = 600\\ \\Omega$ song song $R_2 = 300\\ \\Omega$. Tính $R_{\\text{eq}}$.", a: "$$R_{\\text{eq}} = \\frac{600\\times 300}{600+300} = 200\\ \\Omega$$" },
+  { id: 24, g: 3, t: "Nhóm 3 • Mạch Điện", q: "$R_1 = 100\\ \\Omega, R_2 = 200\\ \\Omega, R_3 = 300\\ \\Omega$ mắc song song. Tính $R_{\\text{eq}}$.", a: "$$R_{\\text{eq}} = \\left(\\frac{1}{100}+\\frac{1}{200}+\\frac{1}{300}\\right)^{-1} = \\frac{600}{11} \\approx 54.55\\ \\Omega$$" },
+  { id: 25, g: 3, t: "Nhóm 3 • Mạch Điện", q: "Dòng $I_{\\text{total}} = 90\\text{ mA}$ chia vào $R_1 = 200\\ \\Omega$ song song $R_2 = 400\\ \\Omega$. Tính $I_1$ và $I_2$.", a: "$$I_1 = 90\\times \\frac{400}{600} = 60\\text{ mA}, \\qquad I_2 = 90\\times \\frac{200}{600} = 30\\text{ mA}$$" },
+  { id: 26, g: 3, t: "Nhóm 3 • Mạch Điện", q: "Bốn điện trở $480\\ \\Omega$ giống hệt mắc song song. Tính $R_{\\text{eq}}$.", a: "$$R_{\\text{eq}} = \\frac{480}{4} = 120\\ \\Omega$$" },
+  { id: 27, g: 3, t: "Nhóm 3 • Mạch Điện", q: "Nguồn $V_S = 18\\text{ V}$, $R_1 = 150\\ \\Omega$ nối tiếp nút A; từ A xuống đất có $R_2 = 600\\ \\Omega \\parallel R_3 = 300\\ \\Omega$. Tìm $R_{\\text{total}}$, $I_{\\text{total}}$, $V_A$.", a: "$R_{23} = 200\\ \\Omega \\implies R_{\\text{total}} = 350\\ \\Omega$; $I_{\\text{total}} \\approx 51.43\\text{ mA}$; $V_A = 18\\times\\frac{200}{350} \\approx 10.29\\text{ V}$." },
+  { id: 28, g: 3, t: "Nhóm 3 • Mạch Điện", q: "Với mạch Câu 27, tính $I_2, I_3$ và kiểm tra bảo toàn công suất $\\sum P_k = V_S I_{\\text{total}}$.", a: "$I_2 \\approx 17.14\\text{ mA}$, $I_3 \\approx 34.29\\text{ mA}$. $\\sum P_k \\approx 0.3967 + 0.1763 + 0.3527 \\approx 0.9257\\text{ W} = 18\\times\\frac{18}{350}$." },
+  { id: 29, g: 3, t: "Nhóm 3 • Mạch Điện", q: "$R_1 = 200\\ \\Omega$ nối tiếp $(400\\ \\Omega \\parallel 400\\ \\Omega)$, nguồn $V_S = 12\\text{ V}$. Tính dòng qua $R_2$.", a: "$R_{\\text{eq}} = 200 + 200 = 400\\ \\Omega \\implies I_{\\text{total}} = 30\\text{ mA} \\implies I_2 = 15\\text{ mA}$." },
+  { id: 30, g: 3, t: "Nhóm 3 • Mạch Điện", q: "Chia áp $V_{\\text{in}} = 10\\text{ V}$, $R_2 = 3.0\\text{ k}\\Omega$, $V_{\\text{out}} = 2.5\\text{ V}$. Tìm $R_1$.", a: "$$2.5 = 10\\cdot\\frac{3.0}{R_1 + 3.0} \\implies R_1 + 3.0 = 12.0\\text{ k}\\Omega \\implies R_1 = 9.0\\text{ k}\\Omega$$" },
+  { id: 31, g: 3, t: "Nhóm 3 • Mạch Điện", q: "Hai điện trở song song có $R_{\\text{eq}} = 120\\ \\Omega$, $R_1 = 300\\ \\Omega$. Tìm $R_2$.", a: "$$120 = \\frac{300 R_2}{300 + R_2} \\implies 180 R_2 = 36000 \\implies R_2 = 200\\ \\Omega$$" },
+  { id: 32, g: 3, t: "Nhóm 3 • Mạch Điện", q: "$R_1 = 100\\ \\Omega$ nối tiếp $(600\\ \\Omega \\parallel 1200\\ \\Omega)$, nguồn $24\\text{ V}$. Tính sụt áp $V_{R1}$ và công suất $P_2$.", a: "$R_{\\text{eq}} = 100 + 400 = 500\\ \\Omega \\implies I = 48\\text{ mA} \\implies V_{R1} = 4.8\\text{ V}$, $V_{23} = 19.2\\text{ V}$, $P_2 = 19.2^2/600 = 0.6144\\text{ W}$." },
+
+  { id: 33, g: 4, t: "Nhóm 4 • Mã & E-Series", q: "Đọc giá trị danh định và khoảng dung sai điện trở 4 vạch: Đỏ – Tím – Cam – Vàng kim.", a: "$27\\times 10^3 = 27\\text{ k}\\Omega \\pm 5\\% \\implies [25.65\\text{ k}\\Omega,\\ 28.35\\text{ k}\\Omega]$." },
+  { id: 34, g: 4, t: "Nhóm 4 • Mã & E-Series", q: "Đọc giá trị danh định và dung sai điện trở 4 vạch: Nâu – Đen – Nâu – Bạc.", a: "$10\\times 10^1 = 100\\ \\Omega \\pm 10\\% \\implies [90\\ \\Omega,\\ 110\\ \\Omega]$." },
+  { id: 35, g: 4, t: "Nhóm 4 • Mã & E-Series", q: "Đọc điện trở 6 vạch: Nâu – Đen – Đen – Đỏ – Nâu – Đỏ.", a: "$100\\times 10^2 = 10\\text{ k}\\Omega \\pm 1\\%$, $\\text{TCR} = 50\\text{ ppm/K}$." },
+  { id: 36, g: 4, t: "Nhóm 4 • Mã & E-Series", q: "Viết thứ tự 4 vạch màu cho điện trở $4.7\\ \\Omega \\pm 5\\%$.", a: "Vàng ($4$) – Tím ($7$) – Vàng kim ($\\times 0.1$) – Vàng kim ($\\pm 5\\%$)." },
+  { id: 37, g: 4, t: "Nhóm 4 • Mã & E-Series", q: "Giải mã SMD 3 chữ số: a) `472` b) `4R7` c) `100` d) `000`.", a: "a) $4.7\\text{ k}\\Omega$; b) $4.7\\ \\Omega$; c) $10\\ \\Omega$; d) $0\\ \\Omega$ (jumper)." },
+  { id: 38, g: 4, t: "Nhóm 4 • Mã & E-Series", q: "Giải mã SMD 4 chữ số: a) `1002` b) `4991` c) `0R10` d) `2200`.", a: "a) $10.0\\text{ k}\\Omega$; b) $4.99\\text{ k}\\Omega$; c) $0.10\\ \\Omega$; d) $220\\ \\Omega$." },
+  { id: 39, g: 4, t: "Nhóm 4 • Mã & E-Series", q: "Giải mã EIA-96: a) `01C` b) `68X`.", a: "a) $100\\times 10^2 = 10.0\\text{ k}\\Omega$; b) $499\\times 0.1 = 49.9\\ \\Omega$." },
+  { id: 40, g: 4, t: "Nhóm 4 • Mã & E-Series", q: "Tính công bội $q = 10^{1/N}$ của chuỗi E12 và E24.", a: "$q_{\\text{E12}} = 10^{1/12} \\approx 1.211$; $q_{\\text{E24}} = 10^{1/24} \\approx 1.101$." },
+  { id: 41, g: 4, t: "Nhóm 4 • Mã & E-Series", q: "Với $R_0 = 10\\ \\Omega$, $N = 12$, tính $R_k = R_0\\cdot 10^{k/12}$ tại $k = 0, 3, 6$.", a: "$k=0: 10.0\\ \\Omega$; $k=3: \\approx 17.8\\ \\Omega$; $k=6: \\approx 31.6\\ \\Omega$." },
+  { id: 42, g: 4, t: "Nhóm 4 • Mã & E-Series", q: "Giá trị đo $R_{\\text{meas}} = 10.45\\text{ k}\\Omega$. Có đạt với $10\\text{ k}\\Omega \\pm 5\\%$ và $\\pm 1\\%$ không?", a: "Với $\\pm 5\\%$ ($9.5\\text{–}10.5\\text{ k}\\Omega$): **Đạt**. Với $\\pm 1\\%$ ($9.9\\text{–}10.1\\text{ k}\\Omega$): **Không đạt**." },
+  { id: 43, g: 4, t: "Nhóm 4 • Mã & E-Series", q: "Điện trở 5 vạch: Vàng – Tím – Đen – Đen – Nâu. Tìm giá trị và khoảng dung sai.", a: "$470\\times 1 = 470\\ \\Omega \\pm 1\\% \\implies [465.3\\ \\Omega,\\ 474.7\\ \\Omega]$." },
+  { id: 44, g: 4, t: "Nhóm 4 • Mã & E-Series", q: "Điện trở dán mã 4 chữ số `2R20` có giá trị bao nhiêu?", a: "$2.20\\ \\Omega$." },
+  { id: 45, g: 4, t: "Nhóm 4 • Mã & E-Series", q: "Liệt kê các giá trị chuẩn E12 từ $100\\ \\Omega$ đến dưới $1000\\ \\Omega$.", a: "$100, 120, 150, 180, 220, 270, 330, 390, 470, 560, 680, 820\\ \\Omega$." },
+
+  { id: 46, g: 5, t: "Nhóm 5 • Ký Hiệu & Tổng Hợp", q: "Phân biệt ký hiệu điện trở cố định và chiết áp giữa chuẩn IEC 60617 và IEEE/ANSI.", a: "IEC 60617 dùng hình chữ nhật; IEEE/ANSI dùng đường ziczac. Chiết áp thêm mũi tên/tiếp xúc trượt vào thân linh kiện." },
+  { id: 47, g: 5, t: "Nhóm 5 • Ký Hiệu & Tổng Hợp", q: "Cách phân biệt Quang trở (LDR) và Varistor (VDR/MOV) trên sơ đồ nguyên lý.", a: "LDR có hai mũi tên ánh sáng chiếu vào thân linh kiện; Varistor có đường/ký hiệu đặc tuyến điện áp kèm nhãn $U$ (IEC) hoặc $V$ (IEEE)." },
+  { id: 48, g: 5, t: "Nhóm 5 • Ký Hiệu & Tổng Hợp", q: "Nguồn $V_S = 30\\text{ V}$, $R_1 = 200\\ \\Omega$ nối tiếp $(600\\ \\Omega \\parallel 1200\\ \\Omega)$. Tính $R_{\\text{eq}}$, $I_{\\text{total}}$ và $P_1$.", a: "$R_{\\text{eq}} = 200 + 400 = 600\\ \\Omega$; $I_{\\text{total}} = 50\\text{ mA}$; $P_1 = (0.05)^2\\times 200 = 0.50\\text{ W}$." },
+  { id: 49, g: 5, t: "Nhóm 5 • Ký Hiệu & Tổng Hợp", q: "Dây đồng $d = 0.5\\text{ mm}$, $L = 50\\text{ m}$ ($\\rho = 1.68\\times 10^{-8}\\ \\Omega\\cdot\\text{m}$), dòng $I = 2.0\\text{ A}$ trong $10\\text{ phút}$. Tính $R, V, P, Q$.", a: "$R \\approx 4.278\\ \\Omega$; $V \\approx 8.56\\text{ V}$; $P \\approx 17.11\\text{ W}$; $Q \\approx 10.27\\text{ kJ}$." },
+  { id: 50, g: 5, t: "Nhóm 5 • Ký Hiệu & Tổng Hợp", q: "Điện trở 4 vạch Cam–Cam–Đỏ–Vàng kim nối tiếp SMD `332` vào nguồn $13.2\\text{ V}$. Tính $R_1, R_2, R_{\\text{eq}}$ và $V_1, V_2$.", a: "$R_1 = R_2 = 3.3\\text{ k}\\Omega \\implies R_{\\text{eq}} = 6.6\\text{ k}\\Omega$; $V_1 = V_2 = 6.6\\text{ V}$." }
 ];
 
-let practiceGroupFilter = 'all';
-let practiceDone = {};
-try {
-  practiceDone = JSON.parse(localStorage.getItem('electrolab_done_ch1') || '{}');
-} catch (e) { practiceDone = {}; }
+let practiceGroup = 'all';
+let doneIds = JSON.parse(localStorage.getItem('electrolab_done_basic') || '[]');
+let openSolIds = new Set();
 
-function setPracticeGroup(g, btn) {
-  practiceGroupFilter = g;
-  document.querySelectorAll('#practiceFilterChips .p-chip').forEach(b => b.classList.remove('active'));
+function setPracticeGroup(grp, btn) {
+  practiceGroup = grp;
+  document.querySelectorAll('.group-pill').forEach(p => p.classList.remove('active'));
   if (btn) btn.classList.add('active');
   renderPracticeList();
 }
 
-function updatePracticeProgress() {
-  const count = practiceProblems.filter(p => practiceDone[p.id]).length;
-  const txt = document.getElementById('practiceProgressText');
-  const fill = document.getElementById('practiceProgressFill');
-  if (txt) txt.textContent = `Đã làm: ${count}/50`;
-  if (fill) fill.style.width = `${(count / 50) * 100}%`;
+function toggleDone(id) {
+  if (doneIds.includes(id)) doneIds = doneIds.filter(x => x !== id);
+  else doneIds.push(id);
+  localStorage.setItem('electrolab_done_basic', JSON.stringify(doneIds));
+  renderPracticeList();
 }
 
-function toggleProblemDone(id, checked) {
-  practiceDone[id] = checked;
-  try { localStorage.setItem('electrolab_done_ch1', JSON.stringify(practiceDone)); } catch (e) {}
-  const card = document.getElementById(`pcard-${id}`);
-  if (card) card.classList.toggle('done', checked);
-  updatePracticeProgress();
+function toggleSolution(id) {
+  if (openSolIds.has(id)) openSolIds.delete(id);
+  else openSolIds.add(id);
+  renderPracticeList();
 }
 
-function renderMathNode(el) {
-  if (window.renderMathInElement && el && !el.dataset.mathDone) {
-    renderMathInElement(el, {
-      delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]
-    });
-    el.dataset.mathDone = '1';
-  }
+function toggleAllSolutions(show) {
+  const filtered = getFilteredQuestions();
+  filtered.forEach(q => {
+    if (show) openSolIds.add(q.id);
+    else openSolIds.delete(q.id);
+  });
+  renderPracticeList();
 }
 
-function toggleSolution(id, btn) {
-  const box = document.getElementById(`psol-${id}`);
-  if (!box) return;
-  const isOpen = box.classList.toggle('open');
-  btn.textContent = isOpen ? '🙈 Ẩn lời giải' : '👁 Xem lời giải';
-  if (isOpen) renderMathNode(box);
-}
-
-function toggleAllSolutions(open) {
-  document.querySelectorAll('#problemList .problem-card').forEach(card => {
-    const id = card.id.replace('pcard-', '');
-    const box = document.getElementById(`psol-${id}`);
-    const btn = card.querySelector('.btn-sol');
-    if (box && btn) {
-      box.classList.toggle('open', open);
-      btn.textContent = open ? '🙈 Ẩn lời giải' : '👁 Xem lời giải';
-      if (open) renderMathNode(box);
-    }
+function getFilteredQuestions() {
+  const kw = (document.getElementById('practiceSearch')?.value || '').trim().toLowerCase();
+  return basicQuestions.filter(q => {
+    const matchGrp = practiceGroup === 'all' || String(q.g) === String(practiceGroup);
+    const matchKw = !kw || q.q.toLowerCase().includes(kw) || q.a.toLowerCase().includes(kw) || `câu ${q.id}`.includes(kw);
+    return matchGrp && matchKw;
   });
 }
 
 function renderPracticeList() {
-  const listEl = document.getElementById('problemList');
+  const listEl = document.getElementById('practiceList');
   if (!listEl) return;
-  const kw = (document.getElementById('practiceSearch')?.value || '').trim().toLowerCase();
+  document.getElementById('practiceProgress').textContent = `Đã làm: ${doneIds.length}/50`;
 
-  const filtered = practiceProblems.filter(p => {
-    const matchG = practiceGroupFilter === 'all' || p.g === practiceGroupFilter;
-    const matchK = !kw || (`câu ${p.id}`).includes(kw) || String(p.id) === kw || p.q.toLowerCase().includes(kw) || practiceGroupNames[p.g].toLowerCase().includes(kw);
-    return matchG && matchK;
-  });
-
-  if (!filtered.length) {
-    listEl.innerHTML = `<div class="problem-card" style="text-align:center; color:#94a3b8;">Không tìm thấy bài tập phù hợp với từ khóa "<strong>${kw}</strong>".</div>`;
-    return;
-  }
-
-  listEl.innerHTML = filtered.map(p => {
-    const isDone = !!practiceDone[p.id];
+  const items = getFilteredQuestions();
+  listEl.innerHTML = items.map(q => {
+    const isDone = doneIds.includes(q.id);
+    const isOpen = openSolIds.has(q.id);
     return `
-      <div class="problem-card ${isDone ? 'done' : ''}" id="pcard-${p.id}">
-        <div class="problem-head">
-          <span class="problem-badge">Câu ${p.id}</span>
-          <span style="font-size:11.5px; color:#94a3b8;">${practiceGroupNames[p.g]}</span>
+      <div class="q-card ${isDone ? 'done' : ''}">
+        <div class="q-header">
+          <span class="q-badge">Câu ${q.id} • ${q.t}</span>
+          <div class="q-actions">
+            <button class="btn-mini done-btn ${isDone ? 'is-done' : ''}" onclick="toggleDone(${q.id})">${isDone ? '✓ Đã làm' : 'Đánh dấu xong'}</button>
+            <button class="btn-mini" onclick="toggleSolution(${q.id})">${isOpen ? 'Ẩn lời giải' : 'Xem lời giải'}</button>
+          </div>
         </div>
-        <div class="problem-body">${p.q}</div>
-        <div class="problem-actions">
-          <button class="btn-sol" onclick="toggleSolution(${p.id}, this)">👁 Xem lời giải</button>
-          <label class="done-label">
-            <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleProblemDone(${p.id}, this.checked)" />
-            Đánh dấu đã làm
-          </label>
-        </div>
-        <div class="solution-box" id="psol-${p.id}"><strong>Cách giải:</strong><br>${p.s}</div>
+        <div class="q-prompt">${q.q}</div>
+        <div class="q-solution ${isOpen ? 'open' : ''}"><strong>Lời giải:</strong><br/>${q.a}</div>
       </div>
     `;
   }).join('');
 
-  // Lazy-render KaTeX only for visible question statements; solutions render when opened
-  document.querySelectorAll('#problemList .problem-body').forEach(el => renderMathNode(el));
-  updatePracticeProgress();
+  renderMathSafe(listEl);
 }
 
-/* ============================================================================
-   3. SIMULATION LAB & FIXED DRAGGABLE VOLTMETER PROBES
-============================================================================ */
-<!-- ... existing code ... -->
+/* ================= NAVIGATION ================= */
+function goScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (id === 'theoryScreen') {
+    const activeTab = document.querySelector('.tier-btn.active');
+    const idx = Array.from(document.querySelectorAll('.tier-btn')).indexOf(activeTab) + 1 || 1;
+    renderTheory(idx, activeTab);
+  } else if (id === 'practiceScreen') {
+    renderPracticeList();
+  } else if (id === 'labScreen') {
+    resizeLabCanvas();
+    setTimeout(resetProbes, 30);
+  }
+}
+
+/* ================= CIRCUIT LAB + FIXED 2-PROBE VOLTMETER ================= */
+const simCanvas = document.getElementById('simCanvas');
+const sctx = simCanvas.getContext('2d');
+const miniScope = document.getElementById('miniScope');
+const mctx = miniScope.getContext('2d');
+
+const labState = {
+  mode: 'single_r',
+  sourceType: 'DC',
+  keyClosed: true,
+  showElectrons: true,
+  showCurrent: true,
+  showEMField: true,
+  paused: false,
+  timeSpeed: 1.0,
+  simTime: 0,
+  V: 12.0,
+  freq: 50,
+  R: 10.0,
+  L: 0.2,
+  C0: 0.0002,
+  er: 1.0,
+  dScale: 1.0,
+  areaMM2: 1.0,
+  iTotal: 0,
+  prevITotal: 0,
+  diDt: 0,
+  vSourceInst: 12.0,
+  qCap: 0,
+  iBranch1: 0,
+  iBranch2: 0,
+  scopeHistory: [],
+  ePhase: 0,
+  iPhase: 0,
+  vmMode: 'DC',
+  vmHold: false,
+  vmHeldReading: 0,
+  testPoints: [],
+  keyHitbox: null,
+  probeRed: { x: 200, y: 120, snappedId: null, snappedLabel: 'Đầu (+) Nguồn', v: 0 },
+  probeBlk: { x: 200, y: 300, snappedId: null, snappedLabel: 'GND', v: 0 },
+  draggingProbe: null
+};
+
+function getEffectiveC() {
+  return labState.C0 * labState.er / labState.dScale;
+}
+
+function resizeLabCanvas() {
+  const stage = simCanvas.parentElement;
+  if (!stage || stage.clientWidth === 0) return;
+  simCanvas.width = stage.clientWidth;
+  simCanvas.height = stage.clientHeight;
+  if (miniScope.parentElement && miniScope.parentElement.clientWidth > 20) {
+    miniScope.width = miniScope.parentElement.clientWidth - 12;
+    miniScope.height = Math.max(40, miniScope.parentElement.clientHeight - 24);
+  }
+}
+window.addEventListener('resize', resizeLabCanvas);
+
+function getActiveComponentList() {
+  if (labState.mode === 'single_r') return ['R'];
+  if (labState.mode === 'single_l') return ['L'];
+  if (labState.mode === 'single_c') return ['C'];
+  if (labState.mode === 'perm2') return document.getElementById('perm2Select').value.split('|')[0].split('-');
+  return document.getElementById('perm3Select').value.split('|')[0].split('-');
+}
+
+function getTopology() {
+  if (labState.mode === 'perm2') return document.getElementById('perm2Select').value.split('|')[1];
+  if (labState.mode === 'perm3') return document.getElementById('perm3Select').value.split('|')[1];
+  return 'series';
+}
+
+function setLabMode(mode) {
+  labState.mode = mode;
+  document.querySelectorAll('.level-btn').forEach(b => b.classList.remove('active'));
+  const map = { single_r: 'btn-lvl-1r', single_l: 'btn-lvl-1l', single_c: 'btn-lvl-1c', perm2: 'btn-lvl-2', perm3: 'btn-lvl-3' };
+  if (map[mode]) document.getElementById(map[mode]).classList.add('active');
+
+  const comps = getActiveComponentList();
+  document.getElementById('rowR').style.display = comps.includes('R') ? 'block' : 'none';
+  document.getElementById('rowL').style.display = comps.includes('L') ? 'block' : 'none';
+  document.getElementById('capControls').style.display = comps.includes('C') ? 'block' : 'none';
+
+  resetSimTime();
+  setTimeout(resetProbes, 20);
+}
+
+function toggleKeySwitch() {
+  labState.keyClosed = !labState.keyClosed;
+  const btn = document.getElementById('btnKeySwitch');
+  if (labState.keyClosed) {
+    btn.textContent = '🔘 Khóa K: ĐÓNG';
+    btn.className = 'chip-toggle on-dc';
+  } else {
+    btn.textContent = '⭕ Khóa K: MỞ';
+    btn.className = 'chip-toggle key-open';
+  }
+}
+
+function setSourceType(type) {
+  labState.sourceType = type;
+  document.getElementById('btnSourceDC').className = type === 'DC' ? 'chip-toggle on-dc' : 'chip-toggle';
+  document.getElementById('btnSourceAC').className = type === 'AC' ? 'chip-toggle on-ac' : 'chip-toggle';
+  document.getElementById('rowFreq').style.display = type === 'AC' ? 'block' : 'none';
+  resetSimTime();
+}
+
+function toggleLayer(key) {
+  labState[key] = !labState[key];
+  const map = { showElectrons: ['btnToggleE', 'on-e'], showCurrent: ['btnToggleI', 'on-i'], showEMField: ['btnToggleEM', 'on-em'] };
+  const [id, cls] = map[key];
+  document.getElementById(id).className = labState[key] ? `chip-toggle ${cls}` : 'chip-toggle';
+}
+
+function togglePause() {
+  labState.paused = !labState.paused;
+  const btn = document.getElementById('btnPausePlay');
+  btn.textContent = labState.paused ? '▶ Dừng' : '⏸ Chạy';
+  btn.className = labState.paused ? 'chip-toggle on-ac' : 'chip-toggle on-dc';
+}
+
+function dischargeCapacitor() {
+  labState.qCap = 0;
+}
+
+function resetSimTime() {
+  labState.simTime = 0;
+  labState.iTotal = 0;
+  labState.prevITotal = 0;
+  labState.diDt = 0;
+  labState.qCap = 0;
+  labState.iBranch1 = 0;
+  labState.iBranch2 = 0;
+  labState.scopeHistory = [];
+  labState.ePhase = 0;
+  labState.iPhase = 0;
+}
+
+function stepTimeManual(dtTotal) {
+  const steps = 20;
+  const h = dtTotal / steps;
+  for (let i = 0; i < steps; i++) stepPhysics(h);
+  updateMetersAndHUD();
+  renderLabCanvas();
+  renderMiniScope();
+}
+
+function toggleVoltmeterMode() {
+  labState.vmMode = labState.vmMode === 'DC' ? 'RMS' : 'DC';
+  document.getElementById('btnVmMode').textContent = labState.vmMode;
+  document.getElementById('vmSubTag').textContent = labState.vmMode;
+}
+
+function toggleVoltmeterHold() {
+  labState.vmHold = !labState.vmHold;
+  const btn = document.getElementById('btnVmHold');
+  btn.style.background = labState.vmHold ? 'rgba(245, 158, 11, 0.25)' : '#162033';
+  if (labState.vmHold) labState.vmHeldReading = labState.probeRed.v - labState.probeBlk.v;
+}
+
+function resetProbes() {
+  if (labState.testPoints.length >= 2) {
+    const p1 = labState.testPoints[0];
+    const p2 = labState.testPoints[1];
+    labState.probeRed = { x: p1.x, y: p1.y, snappedId: p1.id, snappedLabel: p1.label, v: p1.v };
+    labState.probeBlk = { x: p2.x, y: p2.y, snappedId: p2.id, snappedLabel: p2.label, v: p2.v };
+  }
+}
+
+function updateSliders() {
+  labState.timeSpeed = parseFloat(document.getElementById('sliderTimeSpeed').value);
+  labState.V = parseFloat(document.getElementById('sliderVoltage').value);
+  labState.freq = parseFloat(document.getElementById('sliderFreq').value);
+  labState.R = parseFloat(document.getElementById('sliderR').value);
+  labState.L = parseFloat(document.getElementById('sliderL').value) / 1000.0;
+  labState.C0 = parseFloat(document.getElementById('sliderC').value) / 1e6;
+  labState.er = parseFloat(document.getElementById('selectDielectric').value);
+  labState.dScale = parseFloat(document.getElementById('sliderDist').value);
+  labState.areaMM2 = parseFloat(document.getElementById('sliderArea').value);
+
+  document.getElementById('lblTimeSpeed').textContent = labState.timeSpeed.toFixed(2) + 'x';
+  document.getElementById('lblVoltage').textContent = labState.V.toFixed(1) + ' V';
+  document.getElementById('lblFreq').textContent = labState.freq + ' Hz';
+  document.getElementById('lblR').textContent = labState.R.toFixed(1) + ' Ω';
+  document.getElementById('lblL').textContent = (labState.L * 1000).toFixed(0) + ' mH';
+  document.getElementById('lblC').textContent = (labState.C0 * 1e6).toFixed(0) + ' µF';
+  document.getElementById('lblEr').textContent = labState.er.toFixed(1);
+  document.getElementById('lblDist').textContent = labState.dScale.toFixed(2) + 'x';
+  document.getElementById('lblArea').textContent = labState.areaMM2.toFixed(1) + ' mm²';
+}
+
+function stepPhysics(dt) {
+  const omega = 2 * Math.PI * labState.freq;
+  const vSrc = labState.sourceType === 'DC' ? labState.V : labState.V * Math.sin(omega * labState.simTime);
+  labState.vSourceInst = vSrc;
+
+  const comps = getActiveComponentList();
+  const topo = getTopology();
+  const cEff = getEffectiveC();
+  const rWire = 0.25;
+  const prevI = labState.iTotal;
+
+  if (!labState.keyClosed) {
+    labState.iTotal = 0;
+    labState.iBranch1 = 0;
+    labState.iBranch2 = 0;
+  } else if (topo === 'series') {
+    const hasR = comps.includes('R');
+    const hasL = comps.includes('L');
+    const hasC = comps.includes('C');
+    const R_eff = (hasR ? labState.R : 0) + (hasC && !hasR && !hasL ? 1.5 : rWire);
+    const L_eff = hasL ? labState.L : 0.0005;
+    const vCap = hasC ? (labState.qCap / cEff) : 0;
+
+    if (hasC && !hasL && labState.sourceType === 'DC') {
+      const targetQ = cEff * vSrc;
+      const tau = R_eff * cEff;
+      const expTerm = Math.exp(-dt / Math.max(1e-6, tau));
+      const qNext = targetQ + (labState.qCap - targetQ) * expTerm;
+      labState.qCap = Math.abs(targetQ - qNext) < 1e-11 ? targetQ : qNext;
+      labState.iTotal = Math.abs(targetQ - labState.qCap) < 1e-11 ? 0 : (vSrc - labState.qCap / cEff) / R_eff;
+    } else {
+      const denom = (L_eff / dt) + R_eff + (hasC ? (dt / cEff) : 0);
+      const num = vSrc + (L_eff / dt) * labState.iTotal - vCap;
+      let iNext = num / denom;
+      if (hasC) {
+        labState.qCap += iNext * dt;
+        if (labState.sourceType === 'DC' && !hasL) {
+          const targetQ = cEff * vSrc;
+          if (Math.abs(targetQ - labState.qCap) < 1e-10) {
+            labState.qCap = targetQ;
+            iNext = 0;
+          }
+        }
+      }
+      labState.iTotal = iNext;
+    }
+  } else if (topo === 'parallel') {
+    let iSum = 0;
+    comps.forEach((c, idx) => {
+      let ib = 0;
+      if (c === 'R') ib = vSrc / labState.R;
+      else if (c === 'L') {
+        const prevB = idx === 0 ? labState.iBranch1 : labState.iBranch2;
+        ib = (vSrc + (labState.L / dt) * prevB) / ((labState.L / dt) + rWire);
+      } else if (c === 'C') {
+        const vC = labState.qCap / cEff;
+        ib = (vSrc - vC) / (1.5 + dt / cEff);
+        labState.qCap += ib * dt;
+        if (labState.sourceType === 'DC' && Math.abs(cEff * vSrc - labState.qCap) < 1e-10) {
+          labState.qCap = cEff * vSrc;
+          ib = 0;
+        }
+      }
+      if (idx === 0) labState.iBranch1 = ib;
+      if (idx === 1) labState.iBranch2 = ib;
+      iSum += ib;
+    });
+    labState.iTotal = iSum;
+  } else {
+    const vNode = labState.qCap / cEff;
+    const iR = (vSrc - vNode) / labState.R;
+    const iL = (vNode + (labState.L / dt) * labState.iBranch1) / ((labState.L / dt) + rWire);
+    const iC = iR - iL;
+    labState.iBranch1 = iL;
+    labState.iBranch2 = iC;
+    labState.qCap += iC * dt;
+    labState.iTotal = iR;
+  }
+
+  labState.diDt = (labState.iTotal - prevI) / Math.max(1e-7, dt);
+  labState.simTime += dt;
+}
+
+function updateVoltmeterReadout() {
+  const sync = (p) => {
+    if (p.snappedId) {
+      const tp = labState.testPoints.find(t => t.id === p.snappedId);
+      if (tp) { p.x = tp.x; p.y = tp.y; p.v = tp.v; p.snappedLabel = tp.label; }
+    }
+  };
+  sync(labState.probeRed);
+  sync(labState.probeBlk);
+
+  const diff = labState.probeRed.v - labState.probeBlk.v;
+  if (!labState.vmHold) {
+    labState.vmHeldReading = labState.vmMode === 'RMS' ? diff / Math.SQRT2 : diff;
+  }
+  const val = labState.vmHeldReading;
+  document.getElementById('vmReading').textContent = `${val >= 0 ? '+' : '−'}${Math.abs(val).toFixed(2)} V`;
+  document.getElementById('probeRedLabel').textContent = labState.probeRed.snappedLabel;
+  document.getElementById('probeBlkLabel').textContent = labState.probeBlk.snappedLabel;
+  document.getElementById('probeRedV').textContent = `${labState.probeRed.v.toFixed(2)}V`;
+  document.getElementById('probeBlkV').textContent = `${labState.probeBlk.v.toFixed(2)}V`;
+}
+
+function updateMetersAndHUD() {
+  const I = labState.iTotal;
+  const V = labState.keyClosed ? labState.vSourceInst : 0;
+  const P = Math.abs(V * I);
+  const cEff = getEffectiveC();
+  const uC = labState.qCap / cEff;
+
+  const n_cu = 8.5e28;
+  const e_ch = 1.60217663e-19;
+  const A_m2 = labState.areaMM2 * 1e-6;
+  const vd_mms = (Math.abs(I) / (n_cu * e_ch * A_m2)) * 1000;
+
+  document.getElementById('hudDriftVel').textContent =
+    vd_mms >= 0.01 ? `${vd_mms.toFixed(3)} mm/s` : `${(vd_mms * 1000).toFixed(2)} µm/s`;
+  document.getElementById('hudDriftFormula').textContent = `I = ${I.toFixed(3)} A | di/dt = ${labState.diDt.toFixed(1)} A/s`;
+  document.getElementById('hudCapInfo').textContent =
+    getActiveComponentList().includes('C')
+      ? `C_eff = ${(cEff * 1e6).toFixed(1)} µF | u_C = ${uC.toFixed(2)} V | q = ${(labState.qCap * 1000).toFixed(2)} mC`
+      : '';
+
+  document.getElementById('mCurrent').textContent = `${I.toFixed(3)} A`;
+  document.getElementById('mVoltage').textContent = `${V.toFixed(2)} V`;
+  document.getElementById('mCharge').textContent = `${(labState.qCap * 1000).toFixed(2)} mC`;
+  document.getElementById('mPower').textContent = `${P.toFixed(2)} W`;
+  document.getElementById('scopeTimeLabel').textContent = `t = ${labState.simTime.toFixed(3)} s`;
+
+  updateVoltmeterReadout();
+
+  labState.scopeHistory.push({ v: V, i: I });
+  if (labState.scopeHistory.length > 250) labState.scopeHistory.shift();
+}
+
+/* ---------------- POINTER / TOUCH / MOUSE DRAG FOR PROBES & SWITCH K ---------------- */
+function getCanvasCoords(clientX, clientY) {
+  const rect = simCanvas.getBoundingClientRect();
+  return { x: clientX - rect.left, y: clientY - rect.top };
+}
+
+function handlePointerDown(clientX, clientY) {
+  const { x: mx, y: my } = getCanvasCoords(clientX, clientY);
+  const dRed = Math.hypot(mx - labState.probeRed.x, my - labState.probeRed.y);
+  const dBlk = Math.hypot(mx - labState.probeBlk.x, my - labState.probeBlk.y);
+
+  if (dRed < 24 && dRed <= dBlk) {
+    labState.draggingProbe = 'red';
+    return true;
+  }
+  if (dBlk < 24) {
+    labState.draggingProbe = 'blk';
+    return true;
+  }
+
+  if (labState.keyHitbox) {
+    const kh = labState.keyHitbox;
+    if (Math.abs(mx - kh.x) < 30 && Math.abs(my - kh.y) < 26) {
+      toggleKeySwitch();
+      return true;
+    }
+  }
+  return false;
+}
+
+function handlePointerMove(clientX, clientY) {
+  if (!labState.draggingProbe) return;
+  const { x: mx, y: my } = getCanvasCoords(clientX, clientY);
+  const probe = labState.draggingProbe === 'red' ? labState.probeRed : labState.probeBlk;
+  probe.x = Math.max(12, Math.min(simCanvas.width - 12, mx));
+  probe.y = Math.max(12, Math.min(simCanvas.height - 12, my));
+
+  let best = null, bestDist = 28;
+  for (const tp of labState.testPoints) {
+    const dist = Math.hypot(probe.x - tp.x, probe.y - tp.y);
+    if (dist < bestDist) { bestDist = dist; best = tp; }
+  }
+  if (best) {
+    probe.x = best.x;
+    probe.y = best.y;
+    probe.snappedId = best.id;
+    probe.snappedLabel = best.label;
+    probe.v = best.v;
+  } else {
+    probe.snappedId = null;
+    probe.snappedLabel = 'Tự do';
+    probe.v = 0;
+  }
+  updateVoltmeterReadout();
+}
+
+simCanvas.addEventListener('mousedown', (e) => handlePointerDown(e.clientX, e.clientY));
+window.addEventListener('mousemove', (e) => handlePointerMove(e.clientX, e.clientY));
+window.addEventListener('mouseup', () => { labState.draggingProbe = null; });
+
+simCanvas.addEventListener('touchstart', (e) => {
+  if (e.touches.length > 0) {
+    const t = e.touches[0];
+    if (handlePointerDown(t.clientX, t.clientY)) e.preventDefault();
+  }
+}, { passive: false });
+
+window.addEventListener('touchmove', (e) => {
+  if (labState.draggingProbe && e.touches.length > 0) {
+    e.preventDefault();
+    handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
+  }
+}, { passive: false });
+
+window.addEventListener('touchend', () => { labState.draggingProbe = null; });
+
+function drawArrow(ctx, x1, y1, x2, y2, color) {
+  const angle = Math.atan2(y2 - y1, x2 - x1);
+  const head = 7;
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - head * Math.cos(angle - Math.PI / 6), y2 - head * Math.sin(angle - Math.PI / 6));
+  ctx.lineTo(x2 - head * Math.cos(angle + Math.PI / 6), y2 - head * Math.sin(angle + Math.PI / 6));
+  ctx.closePath(); ctx.fill();
+}
+
+function drawComponentSymbol(ctx, type, cx, cy, valText, currentVal, nodeVBefore, nodeVAfter) {
+  ctx.save();
+  ctx.translate(cx, cy);
+
+  if (type === 'R') {
+    const dv = nodeVBefore - nodeVAfter;
+    const accStrength = Math.min(1, Math.abs(dv) / 10);
+    if (accStrength > 0.04) {
+      const leftSign = dv >= 0 ? '+' : '−';
+      const rightSign = dv >= 0 ? '−' : '+';
+      ctx.font = 'bold 12px monospace';
+      ctx.textAlign = 'center';
+      for (let k = -1; k <= 1; k++) {
+        ctx.fillStyle = leftSign === '+' ? '#fda4af' : '#67e8f9';
+        ctx.fillText(leftSign, -40, k * 10);
+        ctx.fillStyle = rightSign === '+' ? '#fda4af' : '#67e8f9';
+        ctx.fillText(rightSign, 40, k * 10);
+      }
+      if (labState.showEMField) {
+        drawArrow(ctx, -20, -18, 20, -18, dv >= 0 ? '#f43f5e' : '#38bdf8');
+        ctx.fillStyle = '#fda4af';
+        ctx.font = 'bold 10px sans-serif';
+        ctx.fillText('E_R', 0, -24);
+      }
+    }
+
+    ctx.fillStyle = '#0f172a';
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 3;
+    ctx.fillRect(-32, -11, 64, 22);
+    ctx.beginPath();
+    ctx.moveTo(-32, 0);
+    [-23, -14, -5, 4, 13, 22].forEach((px, idx) => ctx.lineTo(px, idx % 2 === 0 ? -9 : 9));
+    ctx.lineTo(32, 0);
+    ctx.stroke();
+  } else if (type === 'L') {
+    if (labState.showEMField) {
+      const bMag = Math.min(1, Math.abs(currentVal) / 1.5);
+      if (bMag > 0.02) {
+        ctx.strokeStyle = 'rgba(192, 132, 252, 0.7)';
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 54, 24 + bMag * 22, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#e9d5ff';
+        ctx.font = 'bold 10px sans-serif';
+        ctx.fillText('B', 0, -30 - bMag * 22);
+      }
+      const eddyMag = Math.min(1, Math.abs(labState.diDt) / 25);
+      if (eddyMag > 0.08) {
+        const oppDir = labState.diDt >= 0 ? -1 : 1;
+        drawArrow(ctx, -18 * oppDir, 22, 18 * oppDir, 22, '#facc15');
+        ctx.fillStyle = '#fde047';
+        ctx.font = 'bold 10px sans-serif';
+        ctx.fillText('E_xoáy', 0, 44);
+      }
+    }
+
+    ctx.fillStyle = '#0f172a';
+    ctx.strokeStyle = '#c084fc';
+    ctx.lineWidth = 3;
+    ctx.fillRect(-36, -15, 72, 30);
+    ctx.beginPath();
+    for (let i = 0; i < 4; i++) ctx.arc(-25 + i * 17, 0, 8.5, Math.PI, 0, false);
+    ctx.stroke();
+  } else if (type === 'C') {
+    const cEff = getEffectiveC();
+    const uC = labState.qCap / cEff;
+    const plateGap = 14 * labState.dScale;
+    const chargeNorm = Math.max(-1, Math.min(1, labState.qCap / (0.0002 * 12)));
+
+    ctx.fillStyle = labState.er > 1.2 ? 'rgba(56, 189, 248, 0.16)' : 'rgba(148, 163, 184, 0.06)';
+    ctx.fillRect(-plateGap + 2, -18, (plateGap - 2) * 2, 36);
+
+    if (Math.abs(uC) > 0.1) {
+      const pol = uC >= 0 ? 1 : -1;
+      const dipStrength = Math.min(1, Math.abs(uC) / 12 * Math.min(1.5, labState.er / 2));
+      ctx.font = 'bold 9px monospace';
+      for (let dy = -10; dy <= 10; dy += 10) {
+        ctx.fillStyle = `rgba(250, 204, 21, ${0.35 + dipStrength * 0.65})`;
+        ctx.fillText(pol > 0 ? '−' : '+', -4 * pol, dy);
+        ctx.fillText(pol > 0 ? '+' : '−', 4 * pol, dy);
+      }
+    }
+
+    ctx.strokeStyle = '#34d399';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(-plateGap, -19); ctx.lineTo(-plateGap, 19);
+    ctx.moveTo(plateGap, -19); ctx.lineTo(plateGap, 19);
+    ctx.stroke();
+
+    if (Math.abs(chargeNorm) > 0.05) {
+      ctx.font = 'bold 11px monospace';
+      ctx.fillStyle = chargeNorm >= 0 ? '#fda4af' : '#67e8f9';
+      ctx.fillText(chargeNorm >= 0 ? '+' : '−', -plateGap - 9, 0);
+      ctx.fillStyle = chargeNorm >= 0 ? '#67e8f9' : '#fda4af';
+      ctx.fillText(chargeNorm >= 0 ? '−' : '+', plateGap + 9, 0);
+    }
+
+    if (labState.showEMField && Math.abs(uC) > 0.15) {
+      drawArrow(ctx, -plateGap + 3, -24, plateGap - 3, -24, uC >= 0 ? '#f43f5e' : '#38bdf8');
+      ctx.fillStyle = '#fda4af';
+      ctx.font = 'bold 10px sans-serif';
+      ctx.fillText('E_C', 0, -31);
+    }
+  }
+
+  ctx.fillStyle = '#f8fafc';
+  ctx.font = 'bold 11.5px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(valText, 0, type === 'L' ? 32 : 30);
+  ctx.restore();
+}
+
+function drawPathParticles(ctx, points, currentVal) {
+  let segs = [], totalLen = 0;
+  for (let i = 0; i < points.length - 1; i++) {
+    const dx = points[i + 1].x - points[i].x;
+    const dy = points[i + 1].y - points[i].y;
+    const len = Math.hypot(dx, dy);
+    segs.push({ p1: points[i], p2: points[i + 1], len, dx, dy });
+    totalLen += len;
+  }
+  if (totalLen < 1) return;
+
+  const getPt = (dist) => {
+    let d = ((dist % totalLen) + totalLen) % totalLen;
+    for (const s of segs) {
+      if (d <= s.len) {
+        const r = d / s.len;
+        return { x: s.p1.x + s.dx * r, y: s.p1.y + s.dy * r, angle: Math.atan2(s.dy, s.dx) };
+      }
+      d -= s.len;
+    }
+    return { x: points[0].x, y: points[0].y, angle: 0 };
+  };
+
+  if (labState.showCurrent && Math.abs(currentVal) > 0.003) {
+    const dir = currentVal >= 0 ? 1 : -1;
+    for (let d = 0; d < totalLen; d += 85) {
+      const pt = getPt(d + labState.iPhase);
+      drawArrow(
+        ctx,
+        pt.x - Math.cos(pt.angle) * 7 * dir, pt.y - Math.sin(pt.angle) * 7 * dir,
+        pt.x + Math.cos(pt.angle) * 7 * dir, pt.y + Math.sin(pt.angle) * 7 * dir,
+        '#f59e0b'
+      );
+    }
+  }
+
+  if (labState.showElectrons) {
+    for (let d = 0; d < totalLen; d += 34) {
+      const pt = getPt(d + labState.ePhase);
+      ctx.fillStyle = '#083344';
+      ctx.strokeStyle = '#22d3ee';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(pt.x, pt.y, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#a5f3fc';
+      ctx.font = 'bold 9.5px monospace';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('−', pt.x, pt.y + 0.5);
+    }
+  }
+}
+
+function drawSwitchK(ctx, x, y) {
+  labState.keyHitbox = { x, y };
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(-20, -10, 40, 20);
+  ctx.strokeStyle = labState.keyClosed ? '#10b981' : '#ef4444';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(-16, 0);
+  if (labState.keyClosed) ctx.lineTo(16, 0);
+  else ctx.lineTo(14, -14);
+  ctx.stroke();
+  ctx.fillStyle = '#e2e8f0';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(labState.keyClosed ? 'K (Đóng)' : 'K (Mở)', 0, 22);
+  ctx.restore();
+}
+
+function drawProbes(ctx) {
+  labState.testPoints.forEach(tp => {
+    const isHover =
+      (labState.draggingProbe === 'red' && Math.hypot(labState.probeRed.x - tp.x, labState.probeRed.y - tp.y) < 28) ||
+      (labState.draggingProbe === 'blk' && Math.hypot(labState.probeBlk.x - tp.x, labState.probeBlk.y - tp.y) < 28);
+    ctx.fillStyle = isHover ? 'rgba(250, 204, 21, 0.45)' : 'rgba(250, 204, 21, 0.22)';
+    ctx.strokeStyle = '#facc15';
+    ctx.lineWidth = isHover ? 2.4 : 1.5;
+    ctx.beginPath(); ctx.arc(tp.x, tp.y, isHover ? 9 : 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  });
+
+  const anchorX = Math.max(120, simCanvas.width - 135);
+  const anchorY = 120;
+
+  const drawP = (probe, cMain, cDark, sign) => {
+    ctx.save();
+    ctx.strokeStyle = cMain; ctx.lineWidth = 2.8;
+    ctx.beginPath();
+    ctx.moveTo(anchorX + (sign === '+' ? -10 : 10), anchorY);
+    ctx.bezierCurveTo(anchorX, anchorY + 60, probe.x, probe.y - 40, probe.x, probe.y);
+    ctx.stroke();
+
+    ctx.fillStyle = cDark; ctx.strokeStyle = cMain; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.arc(probe.x, probe.y, 11.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 12px monospace';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(sign, probe.x, probe.y + 0.5);
+    ctx.restore();
+  };
+
+  drawP(labState.probeBlk, '#94a3b8', '#1e293b', '−');
+  drawP(labState.probeRed, '#f43f5e', '#4c0519', '+');
+}
+
+function renderLabCanvas() {
+  const w = simCanvas.width, h = simCanvas.height;
+  if (w === 0 || h === 0) return;
+  sctx.clearRect(0, 0, w, h);
+
+  const left = Math.max(110, w * 0.16);
+  const right = Math.max(left + 160, Math.min(w - 285, w * 0.72));
+  const top = Math.max(95, h * 0.24);
+  const bottom = Math.max(top + 110, Math.min(h - 150, h * 0.68));
+  const midY = (top + bottom) / 2;
+
+  const comps = getActiveComponentList();
+  const topo = getTopology();
+  const cEff = getEffectiveC();
+  const vSrcEff = labState.keyClosed ? labState.vSourceInst : 0;
+  const testPoints = [];
+
+  sctx.strokeStyle = '#475569';
+  sctx.lineWidth = 5.5;
+  sctx.lineCap = 'round';
+  sctx.lineJoin = 'round';
+
+  testPoints.push({ id: 'top_src', label: 'Đầu (+) Nguồn', x: left, y: top, v: vSrcEff });
+  testPoints.push({ id: 'bot_src', label: 'GND (0V)', x: left, y: bottom, v: 0 });
+
+  if (topo === 'series') {
+    const loopPts = [{ x: left, y: top }, { x: right, y: top }, { x: right, y: bottom }, { x: left, y: bottom }, { x: left, y: top }];
+    sctx.beginPath();
+    loopPts.forEach((p, i) => i === 0 ? sctx.moveTo(p.x, p.y) : sctx.lineTo(p.x, p.y));
+    sctx.stroke();
+
+    drawPathParticles(sctx, loopPts, labState.iTotal);
+
+    const stepW = (right - left) / comps.length;
+    let vCur = vSrcEff;
+    comps.forEach((c, idx) => {
+      const sX = left + idx * stepW;
+      const eX = sX + stepW;
+      const cx = (sX + eX) / 2;
+
+      const vBefore = vCur;
+      let drop = 0;
+      if (c === 'R') drop = labState.iTotal * labState.R;
+      else if (c === 'C') drop = labState.qCap / cEff;
+      else if (c === 'L') drop = Math.abs(labState.diDt * labState.L);
+      const vAfter = idx === comps.length - 1 ? 0 : vBefore - drop;
+
+      testPoints.push({ id: `pre_${idx}`, label: `Trước ${c}`, x: sX + 12, y: top, v: vBefore });
+      testPoints.push({ id: `post_${idx}`, label: `Sau ${c}`, x: eX - 12, y: top, v: vAfter });
+
+      const lbl = c === 'R' ? `R=${labState.R}Ω` : c === 'L' ? `L=${(labState.L * 1000).toFixed(0)}mH` : `C_eff=${(cEff * 1e6).toFixed(0)}µF`;
+      drawComponentSymbol(sctx, c, cx, top, lbl, labState.iTotal, vBefore, vAfter);
+      vCur = vAfter;
+    });
+  } else {
+    const branchXs = comps.map((_, idx) => left + ((right - left) * (idx + 1)) / (comps.length + 1));
+    const maxBx = branchXs[branchXs.length - 1];
+    sctx.beginPath();
+    sctx.moveTo(left, bottom); sctx.lineTo(left, top); sctx.lineTo(maxBx, top);
+    sctx.moveTo(left, bottom); sctx.lineTo(maxBx, bottom);
+    sctx.stroke();
+
+    branchXs.forEach((bx, idx) => {
+      sctx.beginPath(); sctx.moveTo(bx, top); sctx.lineTo(bx, bottom); sctx.stroke();
+      const ib = idx === 0 ? labState.iBranch1 : labState.iBranch2;
+      drawPathParticles(sctx, [{ x: bx, y: top }, { x: bx, y: bottom }], ib);
+      const c = comps[idx];
+      testPoints.push({ id: `pt_${idx}`, label: `Nhánh ${c} (Trên)`, x: bx, y: top, v: vSrcEff });
+      testPoints.push({ id: `pb_${idx}`, label: `Nhánh ${c} (Dưới)`, x: bx, y: bottom, v: 0 });
+      const lbl = c === 'R' ? `R=${labState.R}Ω` : c === 'L' ? `L=${(labState.L * 1000).toFixed(0)}mH` : `C_eff=${(cEff * 1e6).toFixed(0)}µF`;
+      drawComponentSymbol(sctx, c, bx, midY, lbl, ib, vSrcEff, 0);
+    });
+    drawPathParticles(sctx, [{ x: left, y: bottom }, { x: left, y: top }], labState.iTotal);
+  }
+
+  labState.testPoints = testPoints;
+
+  sctx.save();
+  sctx.translate(left, midY);
+  sctx.fillStyle = '#0f172a';
+  sctx.strokeStyle = labState.sourceType === 'DC' ? '#10b981' : '#f43f5e';
+  sctx.lineWidth = 3;
+  sctx.beginPath(); sctx.arc(0, 0, 22, 0, Math.PI * 2); sctx.fill(); sctx.stroke();
+  sctx.fillStyle = '#fff'; sctx.font = 'bold 12px sans-serif';
+  sctx.textAlign = 'center'; sctx.textBaseline = 'middle';
+  sctx.fillText(labState.sourceType === 'DC' ? 'DC' : '~', 0, 0);
+  sctx.fillStyle = '#e2e8f0'; sctx.textAlign = 'right';
+  sctx.fillText(`${labState.vSourceInst.toFixed(1)}V`, -28, 0);
+  sctx.restore();
+
+  drawSwitchK(sctx, (left + right) / 2, bottom);
+  drawProbes(sctx);
+}
+
+function renderMiniScope() {
+  const w = miniScope.width, h = miniScope.height;
+  if (w === 0 || h === 0) return;
+  mctx.clearRect(0, 0, w, h);
+  const midY = h / 2;
+  mctx.strokeStyle = '#1e293b';
+  mctx.beginPath(); mctx.moveTo(0, midY); mctx.lineTo(w, midY); mctx.stroke();
+
+  const hist = labState.scopeHistory;
+  if (hist.length < 2) return;
+  const maxV = Math.max(5, labState.V * 1.15);
+  let maxI = 0.5;
+  hist.forEach(p => { if (Math.abs(p.i) > maxI) maxI = Math.abs(p.i) * 1.2; });
+
+  mctx.strokeStyle = '#38bdf8'; mctx.lineWidth = 1.6;
+  mctx.beginPath();
+  hist.forEach((p, idx) => {
+    const x = (idx / 250) * w;
+    const y = midY - (p.v / maxV) * (midY - 6);
+    idx === 0 ? mctx.moveTo(x, y) : mctx.lineTo(x, y);
+  });
+  mctx.stroke();
+
+  mctx.strokeStyle = '#f59e0b'; mctx.lineWidth = 1.6;
+  mctx.beginPath();
+  hist.forEach((p, idx) => {
+    const x = (idx / 250) * w;
+    const y = midY - (p.i / maxI) * (midY - 6);
+    idx === 0 ? mctx.moveTo(x, y) : mctx.lineTo(x, y);
+  });
+  mctx.stroke();
+}
+
+function animateLab() {
+  if (document.getElementById('labScreen').classList.contains('active')) {
+    if (!labState.paused) {
+      const subSteps = 12;
+      const dt = (0.002 * labState.timeSpeed) / subSteps;
+      for (let s = 0; s < subSteps; s++) stepPhysics(dt);
+
+      const speedFactor = Math.max(-4.5, Math.min(4.5, labState.iTotal * 1.8)) * labState.timeSpeed;
+      labState.iPhase += speedFactor;
+      labState.ePhase -= speedFactor;
+
+      updateMetersAndHUD();
+    }
+    renderLabCanvas();
+    renderMiniScope();
+  }
+  requestAnimationFrame(animateLab);
+}
+
+renderTheory(1, document.querySelector('.tier-btn'));
+renderPracticeList();
+setLabMode('single_r');
+setTimeout(resetProbes, 50);
+animateLab();
+</script>
+</body>
+</html>
