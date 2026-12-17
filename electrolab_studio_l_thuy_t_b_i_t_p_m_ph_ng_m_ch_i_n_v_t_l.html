@@ -1,0 +1,475 @@
+<!-- ... existing code ... -->
+    .svg-box {
+      background: #090f1d;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin: 12px 0;
+      text-align: center;
+      overflow-x: auto;
+    }
+
+    /* ================= 3B. PRACTICE SCREEN (50 PROBLEMS) ================= */
+    .practice-wrapper {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+      width: 100%;
+    }
+    .practice-toolbar {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .practice-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .search-input {
+      flex: 1;
+      min-width: 220px;
+      background: #090f1d;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 9px 14px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--accent); }
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #6ee7b7;
+    }
+    .progress-bar-bg {
+      width: 140px;
+      height: 8px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #10b981, #38bdf8);
+      transition: width 0.25s ease;
+    }
+    .filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .p-chip {
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .p-chip:hover { color: var(--text-main); border-color: var(--accent); }
+    .p-chip.active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .problem-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .problem-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      transition: border-color 0.2s;
+    }
+    .problem-card.done {
+      border-color: rgba(16, 185, 129, 0.55);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.05), var(--bg-surface));
+    }
+    .problem-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .problem-badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .problem-body {
+      color: #e2e8f0;
+      font-size: 14.5px;
+      line-height: 1.7;
+      margin-bottom: 12px;
+    }
+    .problem-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .btn-sol {
+      padding: 6px 13px;
+      border-radius: 8px;
+      background: rgba(129, 140, 248, 0.16);
+      border: 1px solid rgba(129, 140, 248, 0.45);
+      color: #c7d2fe;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-sol:hover { background: rgba(129, 140, 248, 0.28); }
+    .done-label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      color: #94a3b8;
+      cursor: pointer;
+      user-select: none;
+    }
+    .done-label input { accent-color: #10b981; width: 15px; height: 15px; cursor: pointer; }
+    .solution-box {
+      display: none;
+      margin-top: 12px;
+      padding: 14px 16px;
+      background: #090f1d;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-left: 3.5px solid #10b981;
+      border-radius: 9px;
+      color: #cbd5e1;
+      font-size: 14px;
+      line-height: 1.75;
+      overflow-x: auto;
+    }
+    .solution-box.open { display: block; }
+
+    /* ================= 4. SIMULATION LAB ================= */
+<!-- ... existing code ... -->
+    <div class="hub-grid">
+      <div class="mode-card" onclick="goScreen('theoryScreen')">
+        <div class="mode-icon">📘</div>
+        <h3>1. Lý Thuyết Điện Trở (4 Tầng)</h3>
+        <p>Đầy đủ mục 1.1 → 1.19 từ giáo trình Chương 1: vật lý vi mô Drude, bảng vật liệu, mã màu IEC, SVG ký hiệu, WCA, Kelvin 4 dây, SRF, nhiễu 1/f & Johnson-Nyquist, mô hình SPICE và ma trận pháp y linh kiện.</p>
+        <div class="mode-tags">
+          <span class="tag">Lazy-render theo Tab</span>
+          <span class="tag">KaTeX chuẩn xác</span>
+          <span class="tag">SVG sắc nét</span>
+        </div>
+      </div>
+      <div class="mode-card" onclick="goScreen('practiceScreen')">
+        <div class="mode-icon">📝</div>
+        <h3>2. Ngân Hàng 50 Bài Tập Cơ Bản</h3>
+        <p>Trọn bộ 50 bài tập tự luận Chương 1 (Mức Cơ Bản) chia làm 5 nhóm chủ đề. Có tìm kiếm, lọc theo nhóm, ẩn/hiện lời giải từng câu với KaTeX lazy-render và lưu tiến độ đã làm.</p>
+        <div class="mode-tags">
+          <span class="tag">50 câu tự luận</span>
+          <span class="tag">Lời giải chi tiết</span>
+          <span class="tag">Lưu tiến độ</span>
+        </div>
+      </div>
+      <div class="mode-card" onclick="goScreen('labScreen')">
+        <div class="mode-icon">🔬</div>
+        <h3>3. Phòng Thí Nghiệm Mạch Điện</h3>
+        <p>Mô phỏng đơn linh kiện (R, L, C), 2 linh kiện và RLC nối tiếp/song song/hỗn hợp. Tích hợp Khóa K, điều khiển thời gian tuyệt đối (+0.2ms/+2ms), điện môi $\varepsilon_r$, tích tụ điện tích, từ trường $\vec{B}$, $\vec{E}_{\text{xoáy}}$ và Vôn kế số kéo thả 2 que đo.</p>
+        <div class="mode-tags">
+          <span class="tag">DC & AC</span>
+          <span class="tag">Vôn kế 2 que đo</span>
+          <span class="tag">Oscilloscope real-time</span>
+        </div>
+      </div>
+    </div>
+<!-- ... existing code ... -->
+  <header class="topbar">
+    <div class="brand-link" onclick="goScreen('hubScreen')">
+      <div class="brand-dot">📘</div>
+      <span>Giáo Trình Chương 1 — Điện Trở (Resistor)</span>
+    </div>
+    <div class="nav-pills">
+      <button class="btn-nav" onclick="goScreen('hubScreen')">Menu</button>
+      <button class="btn-nav" onclick="goScreen('practiceScreen')">📝 50 Bài Tập Cơ Bản</button>
+      <button class="btn-nav" onclick="goScreen('labScreen')">Mở Phòng Thí Nghiệm →</button>
+    </div>
+  </header>
+<!-- ... existing code ... -->
+    <div class="theory-content-box" id="theoryContent"></div>
+  </div>
+</section>
+
+<!-- ==================== 3B. PRACTICE SCREEN (50 BASIC PROBLEMS) ==================== -->
+<section id="practiceScreen" class="screen">
+  <header class="topbar">
+    <div class="brand-link" onclick="goScreen('hubScreen')">
+      <div class="brand-dot">📝</div>
+      <span>Ngân Hàng 50 Bài Tập Cơ Bản — Chương 1: Điện Trở</span>
+    </div>
+    <div class="nav-pills">
+      <button class="btn-nav" onclick="goScreen('theoryScreen')">📘 Lý Thuyết</button>
+      <button class="btn-nav" onclick="goScreen('labScreen')">🔬 Phòng Thí Nghiệm</button>
+      <button class="btn-nav" onclick="goScreen('hubScreen')">Menu</button>
+    </div>
+  </header>
+  <div class="practice-wrapper">
+    <div class="practice-toolbar">
+      <div class="practice-top-row">
+        <input type="text" id="practiceSearch" class="search-input" placeholder="🔍 Tìm theo số câu hoặc từ khóa (VD: Ohm, Pouillet, 472, E12...)" oninput="renderPracticeList()" />
+        <div class="progress-wrap">
+          <span id="practiceProgressText">Đã làm: 0/50</span>
+          <div class="progress-bar-bg"><div class="progress-bar-fill" id="practiceProgressFill"></div></div>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn-nav" onclick="toggleAllSolutions(true)">👁 Hiện tất cả</button>
+          <button class="btn-nav" onclick="toggleAllSolutions(false)">🙈 Ẩn tất cả</button>
+        </div>
+      </div>
+      <div class="filter-chips" id="practiceFilterChips">
+        <button class="p-chip active" onclick="setPracticeGroup('all', this)">Tất cả (50)</button>
+        <button class="p-chip" onclick="setPracticeGroup(1, this)">Nhóm 1: Ohm & Pouillet (1–10)</button>
+        <button class="p-chip" onclick="setPracticeGroup(2, this)">Nhóm 2: Joule–Lenz & Công suất (11–20)</button>
+        <button class="p-chip" onclick="setPracticeGroup(3, this)">Nhóm 3: Mạch nối tiếp/song song/hỗn hợp (21–32)</button>
+        <button class="p-chip" onclick="setPracticeGroup(4, this)">Nhóm 4: Mã màu, SMD & E-Series (33–45)</button>
+        <button class="p-chip" onclick="setPracticeGroup(5, this)">Nhóm 5: Ký hiệu & Tổng hợp (46–50)</button>
+      </div>
+    </div>
+    <div class="problem-list" id="problemList"></div>
+  </div>
+</section>
+
+<!-- ==================== 4. SIMULATION LAB SCREEN ==================== -->
+<section id="labScreen" class="screen">
+  <header class="topbar">
+    <div class="brand-link" onclick="goScreen('hubScreen')">
+      <div class="brand-dot">🔬</div>
+      <span>Phòng Thí Nghiệm Mạch Điện</span>
+    </div>
+    <div class="nav-pills">
+      <button class="btn-nav" onclick="goScreen('theoryScreen')">📘 Lý Thuyết</button>
+      <button class="btn-nav" onclick="goScreen('practiceScreen')">📝 50 Bài Tập</button>
+      <button class="btn-nav" onclick="goScreen('hubScreen')">Menu</button>
+    </div>
+  </header>
+<!-- ... existing code ... -->
+function goScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (id === 'labScreen') {
+    resizeLabCanvas();
+    setTimeout(resetProbes, 40);
+  }
+  if (id === 'practiceScreen') {
+    renderPracticeList();
+  }
+}
+// ... existing code ...
+    <div class="worked-example">
+      <div class="worked-example-title">Ví dụ 1.2: Giải mạch hỗn hợp 24V ($R_1=100\\Omega, R_2=300\\Omega, R_3=200\\Omega, R_4=400\\Omega$)</div>
+      <p>$R_{34} = 200 + 400 = 600\\,\\Omega \\Rightarrow R_p = R_2 \\parallel R_{34} = \\frac{300\\times 600}{900} = 200\\,\\Omega \\Rightarrow R_{\\text{eq}} = R_1 + R_p = 300\\,\\Omega$.</p>
+      <p>Dòng tổng: $I_1 = \\frac{24}{300} = 80\\,\\text{mA}$. Áp nút A: $V_A = 24 - 0.08\\times 100 = 16.0\\,\\text{V}$.</p>
+      <p>Dòng nhánh: $I_2 = 16/300 \\approx 53.33\\,\\text{mA}$, $I_3 = I_4 = 16/600 \\approx 26.67\\,\\text{mA}$. Sụt áp: $V_{R3} \\approx 5.33\\,\\text{V}, V_{R4} \\approx 10.67\\,\\text{V}$.</p>
+      <p>Công suất & chọn chuẩn ($\\ge 2P$): $P_1 = 0.640\\,\\text{W}$ (chọn 2W), $P_2 = 0.853\\,\\text{W}$ (chọn 2W), $P_3 = 0.142\\,\\text{W}$ (chọn 0.5W), $P_4 = 0.284\\,\\text{W}$ (chọn 1W). Tổng $\\sum P_k = 1.920\\,\\text{W} = V_S I_1$.</p>
+    </div>
+    <div style="margin-top:18px; text-align:right;">
+      <button class="btn-start" style="padding:11px 26px; font-size:14.5px;" onclick="goScreen('practiceScreen')">📝 Làm ngay 50 Bài Tập Cơ Bản →</button>
+    </div>
+  `,
+// ... existing code ...
+// Render Tab 1 lazily on load (after KaTeX loads if ready)
+window.addEventListener('load', () => {
+  renderTheoryTab(1, document.querySelector('.tier-btn.active'));
+  updatePracticeProgress();
+});
+
+/* ============================================================================
+   2B. 50 BASIC LEVEL ESSAY PROBLEMS (LAZY KATEX + LOCALSTORAGE PROGRESS)
+============================================================================ */
+const practiceGroupNames = {
+  1: 'Nhóm 1: Ohm & Pouillet',
+  2: 'Nhóm 2: Joule–Lenz & Công suất',
+  3: 'Nhóm 3: Mạch nối tiếp/song song/hỗn hợp',
+  4: 'Nhóm 4: Mã màu, SMD & E-Series',
+  5: 'Nhóm 5: Ký hiệu & Tổng hợp'
+};
+
+const practiceProblems = [
+  { id: 1, g: 1, q: 'Một lượng điện tích $dq = 15\\text{ mC}$ dịch chuyển đều qua tiết diện ngang của dây dẫn trong khoảng thời gian $dt = 3\\text{ s}$. Tính cường độ dòng điện chạy qua dây dẫn.', s: 'Áp dụng định nghĩa dòng điện: $$I = \\frac{dq}{dt} = \\frac{15 \\times 10^{-3}\\text{ C}}{3\\text{ s}} = 5 \\times 10^{-3}\\text{ A} = 5\\text{ mA}$$' },
+  { id: 2, g: 1, q: 'Để dịch chuyển một điện lượng $q = 0.25\\text{ C}$ giữa hai điểm A và B trong điện trường, lực điện thực hiện công $W = 3.0\\text{ J}$. Tính hiệu điện thế $V_{AB}$.', s: 'Áp dụng công thức (1.1): $$V_{AB} = \\frac{W}{q} = \\frac{3.0\\text{ J}}{0.25\\text{ C}} = 12\\text{ V}$$' },
+  { id: 3, g: 1, q: 'Một điện trở tuyến tính có giá trị $R = 220\\ \\Omega$.<br>a) Tính điện dẫn $G$ của điện trở này.<br>b) Khi đặt vào hai đầu điện trở hiệu điện thế $V = 11\\text{ V}$, tính dòng điện $I$ chạy qua nó.', s: 'a) Điện dẫn: $$G = \\frac{1}{R} = \\frac{1}{220\\ \\Omega} \\approx 4.55\\text{ mS}$$<br>b) Định luật Ohm: $$I = \\frac{V}{R} = \\frac{11\\text{ V}}{220\\ \\Omega} = 0.05\\text{ A} = 50\\text{ mA}$$' },
+  { id: 4, g: 1, q: 'Một dây dẫn bằng đồng ủ ($\\rho_{\\text{Cu}} = 1.68 \\times 10^{-8}\\ \\Omega\\cdot\\text{m}$ ở $20^\\circ\\text{C}$) có chiều dài $L = 25\\text{ m}$ và diện tích tiết diện ngang đều $A = 0.5\\text{ mm}^2$. Tính điện trở $R$ và điện dẫn $G$ của dây ở $20^\\circ\\text{C}$.', s: 'Đổi $A = 0.5 \\times 10^{-6}\\text{ m}^2$.<br>$$R = \\rho\\frac{L}{A} = 1.68 \\times 10^{-8} \\times \\frac{25}{0.5 \\times 10^{-6}} = 0.84\\ \\Omega$$<br>$$G = \\frac{1}{R} = \\frac{1}{0.84} \\approx 1.19\\text{ S}$$' },
+  { id: 5, g: 1, q: 'Một dây nhôm ($\\rho_{\\text{Al}} = 2.65 \\times 10^{-8}\\ \\Omega\\cdot\\text{m}$ ở $20^\\circ\\text{C}$) có đường kính tiết diện tròn $d = 1.0\\text{ mm}$ và điện trở yêu cầu là $R = 1.7\\ \\Omega$. Tính chiều dài $L$ cần dùng của dây nhôm này.', s: 'Bán kính $r = 0.5\\text{ mm} = 5 \\times 10^{-4}\\text{ m}$, tiết diện $A = \\pi r^2 \\approx 7.854 \\times 10^{-7}\\text{ m}^2$.<br>$$L = \\frac{R \\cdot A}{\\rho} = \\frac{1.7 \\times 7.854 \\times 10^{-7}}{2.65 \\times 10^{-8}} \\approx 50.38\\text{ m}$$' },
+  { id: 6, g: 1, q: 'Một khối vật liệu hình trụ có chiều dài $L = 4\\text{ cm}$, tiết diện $A = 2 \\times 10^{-5}\\text{ m}^2$. Khi đặt điện áp $10\\text{ V}$ vào hai đầu thì dòng điện chạy qua là $2\\text{ mA}$. Tính điện trở suất $\\rho$ và độ dẫn điện $\\sigma$ của vật liệu.', s: '$$R = \\frac{V}{I} = \\frac{10}{2 \\times 10^{-3}} = 5000\\ \\Omega$$<br>$$\\rho = R\\frac{A}{L} = 5000 \\times \\frac{2 \\times 10^{-5}}{0.04} = 2.5\\ \\Omega\\cdot\\text{m}, \\qquad \\sigma = \\frac{1}{\\rho} = 0.4\\text{ S/m}$$' },
+  { id: 7, g: 1, q: 'So sánh điện trở của hai dây đồng cùng vật liệu và cùng chiều dài, nhưng dây thứ nhất có đường kính $d_1 = 0.4\\text{ mm}$ và dây thứ hai có đường kính $d_2 = 1.2\\text{ mm}$. Tính tỷ số $R_1 / R_2$.', s: 'Vì cùng $\\rho, L$ nên $R$ tỷ lệ nghịch với $A \\propto d^2$:<br>$$\\frac{R_1}{R_2} = \\left(\\frac{d_2}{d_1}\\right)^2 = \\left(\\frac{1.2}{0.4}\\right)^2 = 9$$' },
+  { id: 8, g: 1, q: 'Một dây dẫn hợp kim Nichrome ($\\rho = 1.10 \\times 10^{-6}\\ \\Omega\\cdot\\text{m}$) có chiều dài $L = 2\\text{ m}$ và tiết diện $A = 1.1 \\times 10^{-6}\\text{ m}^2$. Nếu kéo dãn đều dây này sao cho chiều dài tăng gấp $3$ lần (thể tích không đổi), tính điện trở mới của dây.', s: 'Ban đầu $R_0 = \\rho\\frac{L}{A} = 2.0\\ \\Omega$. Khi $L\' = 3L$, $A\' = A/3$:<br>$$R\' = \\rho\\frac{3L}{A/3} = 9 R_0 = 18\\ \\Omega$$' },
+  { id: 9, g: 1, q: 'Một điện trở tuyến tính có dòng điện $I = 25\\text{ mA}$ khi điện áp đặt vào là $V = 5\\text{ V}$. Nếu tăng điện áp lên $12\\text{ V}$ (giữ nhiệt độ không đổi), dòng điện mới là bao nhiêu? Giải thích tại sao $R$ không đổi.', s: '$$R = \\frac{5}{0.025} = 200\\ \\Omega \\implies I_2 = \\frac{12}{200} = 60\\text{ mA}$$<br>Với điện trở tuyến tính (Ohmic) ở nhiệt độ không đổi, tỷ số $V/I$ là hằng số.' },
+  { id: 10, g: 1, q: 'Một dây dẫn kim loại có chiều dòng điện quy ước hướng từ trái sang phải.<br>a) Chiều dịch chuyển trôi của electron tự do là chiều nào?<br>b) Nếu trong $4\\text{ s}$ có $5 \\times 10^{19}$ electron đi qua tiết diện ngang ($|q_e| = 1.602 \\times 10^{-19}\\text{ C}$), tính dòng trung bình.', s: 'a) Electron mang điện âm nên trôi ngược chiều quy ước: <strong>từ phải sang trái</strong>.<br>b) $$q = 5 \\times 10^{19} \\times 1.602 \\times 10^{-19} = 8.01\\text{ C} \\implies I = \\frac{8.01}{4} \\approx 2.00\\text{ A}$$' },
+  { id: 11, g: 2, q: 'Một điện trở $R = 470\\ \\Omega$ có dòng điện một chiều $I = 30\\text{ mA}$ chạy qua. Tính công suất tỏa nhiệt $P$ trên điện trở và nhiệt lượng $Q$ tỏa ra trong $5\\text{ phút}$.', s: '$$P = I^2 R = (0.03)^2 \\times 470 = 0.423\\text{ W}$$<br>$$Q = P \\cdot t = 0.423 \\times 300 = 126.9\\text{ J}$$' },
+  { id: 12, g: 2, q: 'Một điện trở $R = 1.2\\text{ k}\\Omega$ chịu hiệu điện thế $V = 24\\text{ V}$ liên tục. Tính công suất tiêu tán $P$ của điện trở.', s: '$$P = \\frac{V^2}{R} = \\frac{24^2}{1200} = \\frac{576}{1200} = 0.48\\text{ W}$$' },
+  { id: 13, g: 2, q: 'Một điện trở công suất $R = 10\\ \\Omega$ có dòng $i(t) = 2\\sin(100\\pi t)\\text{ (A)}$ chạy qua trong $t = 0.02\\text{ s}$ (1 chu kỳ). Tính nhiệt lượng $Q$ tỏa ra.', s: '$$Q = \\int_{0}^{0.02} i^2(t)R\\,dt = 40 \\int_{0}^{0.02} \\frac{1 - \\cos(200\\pi t)}{2}\\,dt = 20 \\times 0.02 = 0.4\\text{ J}$$' },
+  { id: 14, g: 2, q: 'Một điện trở tiêu tán công suất $P = 0.4\\text{ W}$ ở nhiệt độ môi trường $T_A = 45^\\circ\\text{C}$, biết $R_{\\theta JA} = 180^\\circ\\text{C/W}$. Tính nhiệt độ bề mặt thân $T_{\\text{body}}$.', s: '$$T_{\\text{body}} = T_A + P \\cdot R_{\\theta JA} = 45 + 0.4 \\times 180 = 117^\\circ\\text{C}$$' },
+  { id: 15, g: 2, q: 'Một điện trở có $R_{\\theta JA} = 120^\\circ\\text{C/W}$ ở $T_A = 50^\\circ\\text{C}$. Nếu $T_{\\text{body,max}} = 122^\\circ\\text{C}$, tính công suất tiêu tán tối đa cho phép $P_{\\max}$.', s: '$$P_{\\max} = \\frac{T_{\\text{body,max}} - T_A}{R_{\\theta JA}} = \\frac{122 - 50}{120} = 0.6\\text{ W}$$' },
+  { id: 16, g: 2, q: 'Điện trở $R = 330\\ \\Omega$ có dòng tối đa $I_{\\max} = 40\\text{ mA}$. Áp dụng quy tắc 50% derating để chọn công suất danh định chuẩn cắm lỗ phù hợp.', s: '$$P_{\\text{calc,max}} = (0.04)^2 \\times 330 = 0.528\\text{ W}$$<br>$$P_{\\text{rated,min}} = 2 \\times 0.528 = 1.056\\text{ W} \\implies \\text{Chọn } \\mathbf{2\\text{ W}}$$' },
+  { id: 17, g: 2, q: 'Một điện trở $R = 2.2\\text{ k}\\Omega$ chịu điện áp cực đại $V_{\\max} = 30\\text{ V}$. Tính công suất tiêu tán tối đa và chọn công suất danh định chuẩn theo quy tắc $2\\times$.', s: '$$P_{\\text{calc,max}} = \\frac{30^2}{2200} \\approx 0.409\\text{ W} \\implies P_{\\text{rated,min}} \\approx 0.818\\text{ W} \\implies \\text{Chọn } \\mathbf{1\\text{ W}}$$' },
+  { id: 18, g: 2, q: 'Một điện trở cắm lỗ $0.25\\text{ W}$ đang hoạt động với công suất $P = 0.30\\text{ W}$.<br>a) Tính hệ số tải phần trăm.<br>b) Tại sao linh kiện có nguy cơ hỏng sớm?', s: 'a) Hệ số tải $= \\frac{0.30}{0.25} = 120\\%$.<br>b) Linh kiện đang <strong>quá tải công suất</strong> ($P > P_{\\text{rated}}$), gây tăng nhiệt thân mạnh, trôi giá trị, nứt mối hàn và cháy xém PCB.' },
+  { id: 19, g: 2, q: 'Hệ thống 24/7 trong vỏ kín cần điện trở có $P_{\\text{calc,max}} = 0.35\\text{ W}$ với hệ số an toàn $3.0\\times$. Tính công suất danh định tối thiểu và chọn mức chuẩn cắm lỗ.', s: '$$P_{\\text{rated,min}} = 3.0 \\times 0.35 = 1.05\\text{ W} \\implies \\text{Chọn } \\mathbf{2\\text{ W}}$$' },
+  { id: 20, g: 2, q: 'Điện trở $R = 100\\ \\Omega$ chịu dòng $I_1 = 0.2\\text{ A}$ trong $10\\text{ s}$, sau đó tăng lên $I_2 = 0.4\\text{ A}$ trong $5\\text{ s}$. Tính tổng nhiệt lượng tỏa ra.', s: '$$Q_1 = (0.2)^2 \\times 100 \\times 10 = 40\\text{ J}, \\qquad Q_2 = (0.4)^2 \\times 100 \\times 5 = 80\\text{ J}$$<br>$$Q_{\\text{total}} = 40 + 80 = 120\\text{ J}$$' },
+  { id: 21, g: 3, q: 'Ba điện trở $R_1 = 150\\ \\Omega$, $R_2 = 330\\ \\Omega$, $R_3 = 520\\ \\Omega$ mắc nối tiếp với nguồn DC $20\\text{ V}$. Tính $R_{\\text{eq}}$, dòng $I$ và sụt áp $V_1, V_2, V_3$.', s: '$$R_{\\text{eq}} = 150 + 330 + 520 = 1000\\ \\Omega, \\qquad I = \\frac{20}{1000} = 20\\text{ mA}$$<br>$$V_1 = 3.0\\text{ V}, \\quad V_2 = 6.6\\text{ V}, \\quad V_3 = 10.4\\text{ V}$$' },
+  { id: 22, g: 3, q: 'Dùng quy tắc chia áp để tính điện áp rơi trên $R_2 = 6.8\\text{ k}\\Omega$ trong mạch nối tiếp gồm $R_1 = 3.2\\text{ k}\\Omega$ và $R_2 = 6.8\\text{ k}\\Omega$ với nguồn $V_{\\text{in}} = 15\\text{ V}$.', s: '$$V_{R2} = 15 \\times \\frac{6.8}{3.2 + 6.8} = 10.2\\text{ V}$$' },
+  { id: 23, g: 3, q: 'Hai điện trở $R_1 = 600\\ \\Omega$ và $R_2 = 300\\ \\Omega$ mắc song song. Tính $R_{\\text{eq}}$.', s: '$$R_{\\text{eq}} = \\frac{600 \\times 300}{600 + 300} = 200\\ \\Omega$$' },
+  { id: 24, g: 3, q: 'Ba điện trở $R_1 = 100\\ \\Omega$, $R_2 = 200\\ \\Omega$, $R_3 = 300\\ \\Omega$ mắc song song. Tính $R_{\\text{eq}}$.', s: '$$\\frac{1}{R_{\\text{eq}}} = \\frac{1}{100} + \\frac{1}{200} + \\frac{1}{300} = \\frac{11}{600} \\implies R_{\\text{eq}} \\approx 54.55\\ \\Omega$$' },
+  { id: 25, g: 3, q: 'Dòng tổng $I_{\\text{total}} = 90\\text{ mA}$ đi vào nút phân nhánh song song $R_1 = 200\\ \\Omega$ và $R_2 = 400\\ \\Omega$. Dùng quy tắc chia dòng tính $I_1, I_2$.', s: '$$I_1 = 90 \\times \\frac{400}{200+400} = 60\\text{ mA}, \\qquad I_2 = 90 \\times \\frac{200}{200+400} = 30\\text{ mA}$$' },
+  { id: 26, g: 3, q: 'Bốn điện trở giống hệt nhau $R = 480\\ \\Omega$ mắc song song. Tính $R_{\\text{eq}}$.', s: '$$R_{\\text{eq}} = \\frac{R}{N} = \\frac{480}{4} = 120\\ \\Omega$$' },
+  { id: 27, g: 3, q: 'Nguồn $V_S = 18\\text{ V}$ nối tiếp $R_1 = 150\\ \\Omega$ tới nút A. Từ A xuống đất có 2 nhánh song song $R_2 = 600\\ \\Omega$ và $R_3 = 300\\ \\Omega$. Tính $R_{\\text{total}}, I_{\\text{total}}$ và $V_A$.', s: '$$R_{23} = 200\\ \\Omega \\implies R_{\\text{total}} = 150 + 200 = 350\\ \\Omega$$<br>$$I_{\\text{total}} = \\frac{18}{350} \\approx 51.43\\text{ mA}, \\qquad V_A = 18 \\times \\frac{200}{350} \\approx 10.29\\text{ V}$$' },
+  { id: 28, g: 3, q: 'Với mạch ở Câu 27, tính dòng qua $R_2, R_3$ và kiểm tra bảo toàn công suất $\\sum P_k = V_S I_{\\text{total}}$.', s: '$$I_2 = \\frac{72/7}{600} \\approx 17.14\\text{ mA}, \\qquad I_3 = \\frac{72/7}{300} \\approx 34.29\\text{ mA}$$<br>$$\\sum P_k \\approx 0.3967 + 0.1763 + 0.3527 = 0.9257\\text{ W} = V_S I_{\\text{total}}$$' },
+  { id: 29, g: 3, q: 'Mạch hỗn hợp gồm $R_1 = 200\\ \\Omega$ nối tiếp $(R_2 \\parallel R_3)$ với $R_2 = R_3 = 400\\ \\Omega$, nguồn $V_S = 12\\text{ V}$. Tính dòng qua $R_2$.', s: '$$R_{23} = 200\\ \\Omega \\implies R_{\\text{eq}} = 400\\ \\Omega \\implies I_{\\text{total}} = 30\\text{ mA} \\implies I_2 = 15\\text{ mA}$$' },
+  { id: 30, g: 3, q: 'Mạch chia áp gồm $R_1$ (từ $V_{\\text{in}} = 10\\text{ V}$ tới nút ra) và $R_2 = 3.0\\text{ k}\\Omega$ (xuống đất). Biết $V_{\\text{out}} = 2.5\\text{ V}$. Tìm $R_1$.', s: '$$2.5 = 10 \\cdot \\frac{3.0}{R_1 + 3.0} \\implies R_1 + 3.0 = 12.0\\text{ k}\\Omega \\implies R_1 = 9.0\\text{ k}\\Omega$$' },
+  { id: 31, g: 3, q: 'Hai điện trở mắc song song có $R_{\\text{eq}} = 120\\ \\Omega$. Biết $R_1 = 300\\ \\Omega$, tìm $R_2$.', s: '$$120 = \\frac{300 R_2}{300 + R_2} \\implies 180 R_2 = 36\\,000 \\implies R_2 = 200\\ \\Omega$$' },
+  { id: 32, g: 3, q: 'Mạch gồm $R_1 = 100\\ \\Omega$ nối tiếp $(R_2 \\parallel R_3)$ với $R_2 = 600\\ \\Omega, R_3 = 1200\\ \\Omega$, nguồn $V_S = 24\\text{ V}$. Tính sụt áp trên $R_1$ và công suất trên $R_2$.', s: '$$R_{23} = 400\\ \\Omega \\implies R_{\\text{eq}} = 500\\ \\Omega \\implies I_{\\text{total}} = 48\\text{ mA}$$<br>$$V_{R1} = 4.8\\text{ V}, \\qquad V_{23} = 19.2\\text{ V} \\implies P_2 = \\frac{19.2^2}{600} = 0.6144\\text{ W}$$' },
+  { id: 33, g: 4, q: 'Đọc giá trị danh định và khoảng sai số của điện trở 4 vạch: <strong>Đỏ – Tím – Cam – Vàng kim</strong>.', s: 'Đỏ (2), Tím (7), Cam ($\\times 10^3$), Vàng kim ($\\pm 5\\%$): $$R = 27\\text{ k}\\Omega \\pm 5\\% \\quad [25.65\\text{ k}\\Omega,\\; 28.35\\text{ k}\\Omega]$$' },
+  { id: 34, g: 4, q: 'Đọc giá trị danh định và khoảng sai số của điện trở 4 vạch: <strong>Nâu – Đen – Nâu – Bạc</strong>.', s: 'Nâu (1), Đen (0), Nâu ($\\times 10$), Bạc ($\\pm 10\\%$): $$R = 100\\ \\Omega \\pm 10\\% \\quad [90\\ \\Omega,\\; 110\\ \\Omega]$$' },
+  { id: 35, g: 4, q: 'Xác định giá trị, sai số và TCR của điện trở 6 vạch: <strong>Nâu – Đen – Đen – Đỏ – Nâu – Đỏ</strong>.', s: '100 $\\times 10^2 = 10\\text{ k}\\Omega$, sai số Nâu ($\\pm 1\\%$), TCR Đỏ ($50\\text{ ppm/K}$).' },
+  { id: 36, g: 4, q: 'Một điện trở 4 vạch có giá trị $4.7\\ \\Omega \\pm 5\\%$. Viết thứ tự màu từ trái sang phải.', s: '4 (Vàng), 7 (Tím), $\\times 10^{-1}$ (Vàng kim), $\\pm 5\\%$ (Vàng kim) $\\implies$ <strong>Vàng – Tím – Vàng kim – Vàng kim</strong>.' },
+  { id: 37, g: 4, q: 'Giải mã SMD 3 chữ số: a) <code>472</code> &nbsp; b) <code>4R7</code> &nbsp; c) <code>100</code> &nbsp; d) <code>000</code>.', s: 'a) $47 \\times 10^2 = 4.7\\text{ k}\\Omega$ &nbsp;|&nbsp; b) $4.7\\ \\Omega$ &nbsp;|&nbsp; c) $10 \\times 10^0 = 10\\ \\Omega$ &nbsp;|&nbsp; d) $0\\ \\Omega$ (jumper).' },
+  { id: 38, g: 4, q: 'Giải mã SMD 4 chữ số: a) <code>1002</code> &nbsp; b) <code>4991</code> &nbsp; c) <code>0R10</code> &nbsp; d) <code>2200</code>.', s: 'a) $10.0\\text{ k}\\Omega$ &nbsp;|&nbsp; b) $4.99\\text{ k}\\Omega$ &nbsp;|&nbsp; c) $0.10\\ \\Omega$ &nbsp;|&nbsp; d) $220\\ \\Omega$.' },
+  { id: 39, g: 4, q: 'Giải mã SMD vỏ 0603 chuẩn EIA-96: a) <code>01C</code> &nbsp; b) <code>68X</code> (biết 01→100, 68→499, C→$10^2$, X→$10^{-1}$).', s: 'a) $100 \\times 10^2 = 10.0\\text{ k}\\Omega$ &nbsp;|&nbsp; b) $499 \\times 0.1 = 49.9\\ \\Omega$.' },
+  { id: 40, g: 4, q: 'Tính công bội $q$ của chuỗi chuẩn E12 và E24.', s: '$$q_{\\text{E12}} = 10^{1/12} \\approx 1.211, \\qquad q_{\\text{E24}} = 10^{1/24} \\approx 1.101$$' },
+  { id: 41, g: 4, q: 'Với $R_0 = 10\\ \\Omega, N = 12$ (E12), tính giá trị lý thuyết $R_k = R_0 \\cdot 10^{k/N}$ tại $k = 0, 3, 6$.', s: '$k=0: 10.0\\ \\Omega$ | $k=3: 17.8\\ \\Omega$ (chuẩn $18\\ \\Omega$) | $k=6: 31.6\\ \\Omega$ (chuẩn $33\\ \\Omega$).' },
+  { id: 42, g: 4, q: 'Giá trị đo thực tế $R_{\\text{meas}} = 10.45\\text{ k}\\Omega$ có đạt chuẩn $10\\text{ k}\\Omega \\pm 5\\%$ và $\\pm 1\\%$ không?', s: 'Loại $\\pm 5\\%$: $[9.5, 10.5]\\text{ k}\\Omega \\implies$ <strong>Đạt</strong>.<br>Loại $\\pm 1\\%$: $[9.9, 10.1]\\text{ k}\\Omega \\implies$ <strong>Không đạt</strong>.' },
+  { id: 43, g: 4, q: 'Đọc giá trị và khoảng dung sai của điện trở 5 vạch: <strong>Vàng – Tím – Đen – Đen – Nâu</strong>.', s: '470 $\\times 10^0 = 470\\ \\Omega \\pm 1\\%$, dải $[465.3\\ \\Omega,\\; 474.7\\ \\Omega]$.' },
+  { id: 44, g: 4, q: 'Trên PCB có điện trở dán mã <code>2R20</code>. Giá trị điện trở là bao nhiêu?', s: 'Chữ <code>R</code> là dấu thập phân $\\implies \\mathbf{2.20\\ \\Omega}$.' },
+  { id: 45, g: 4, q: 'Liệt kê các giá trị chuỗi E12 thuộc thập kỷ từ $100\\ \\Omega$ đến dưới $1000\\ \\Omega$.', s: '$100, 120, 150, 180, 220, 270, 330, 390, 470, 560, 680, 820\\ (\\Omega)$.' },
+  { id: 46, g: 5, q: 'Phân biệt ký hiệu <strong>điện trở cố định</strong> và <strong>chiết áp</strong> giữa chuẩn <strong>IEC 60617</strong> và <strong>IEEE/ANSI</strong>.', s: '<strong>Cố định:</strong> IEC dùng hình chữ nhật; IEEE/ANSI dùng đường ziczac.<br><strong>Chiết áp:</strong> cả hai đều thêm mũi tên trượt chỉ vào thân điện trở tương ứng.' },
+  { id: 47, g: 5, q: 'Làm thế nào phân biệt ký hiệu <strong>Quang trở (LDR)</strong> và <strong>Varistor (VDR/MOV)</strong> trong cùng chuẩn IEC 60617?', s: '<strong>LDR:</strong> có 2 mũi tên hướng vào thân (ánh sáng).<br><strong>Varistor:</strong> có đường đặc tuyến phi tuyến kèm nhãn điện áp ($U$ hoặc $V$).' },
+  { id: 48, g: 5, q: 'Nguồn DC $V_S = 30\\text{ V}$ cấp cho $R_1 = 200\\ \\Omega$ nối tiếp $(R_2 \\parallel R_3)$ với $R_2 = 600\\ \\Omega, R_3 = 1200\\ \\Omega$. Tính $R_{\\text{eq}}, I_{\\text{total}}$ và công suất trên $R_1$.', s: '$$R_{23} = 400\\ \\Omega \\implies R_{\\text{eq}} = 600\\ \\Omega \\implies I_{\\text{total}} = 50\\text{ mA}$$<br>$$P_1 = (0.05)^2 \\times 200 = 0.50\\text{ W}$$' },
+  { id: 49, g: 5, q: 'Dây đồng ủ $d = 0.5\\text{ mm}, L = 50\\text{ m}$ ở $20^\\circ\\text{C}$. Khi $I = 2.0\\text{ A}$ trong $10\\text{ phút}$, tính $R$, sụt áp $V$, công suất $P$ và nhiệt lượng $Q$.', s: '$$A \\approx 1.9635 \\times 10^{-7}\\text{ m}^2 \\implies R \\approx 4.278\\ \\Omega$$<br>$$V \\approx 8.56\\text{ V}, \\quad P \\approx 17.11\\text{ W}, \\quad Q \\approx 10.27\\text{ kJ}$$' },
+  { id: 50, g: 5, q: 'Điện trở 4 vạch <strong>Cam – Cam – Đỏ – Vàng kim</strong> mắc nối tiếp với điện trở SMD <code>332</code> vào nguồn DC $13.2\\text{ V}$. Tính giá trị từng điện trở, $R_{\\text{eq}}$ và sụt áp trên mỗi điện trở.', s: '$R_1 = 3.3\\text{ k}\\Omega$, $R_2 = 3.3\\text{ k}\\Omega \\implies R_{\\text{eq}} = 6.6\\text{ k}\\Omega$.<br>Vì $R_1 = R_2$ nên áp chia đều: $V_1 = V_2 = 6.6\\text{ V}$.' }
+];
+
+let practiceGroupFilter = 'all';
+let practiceDone = {};
+try {
+  practiceDone = JSON.parse(localStorage.getItem('electrolab_done_ch1') || '{}');
+} catch (e) { practiceDone = {}; }
+
+function setPracticeGroup(g, btn) {
+  practiceGroupFilter = g;
+  document.querySelectorAll('#practiceFilterChips .p-chip').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderPracticeList();
+}
+
+function updatePracticeProgress() {
+  const count = practiceProblems.filter(p => practiceDone[p.id]).length;
+  const txt = document.getElementById('practiceProgressText');
+  const fill = document.getElementById('practiceProgressFill');
+  if (txt) txt.textContent = `Đã làm: ${count}/50`;
+  if (fill) fill.style.width = `${(count / 50) * 100}%`;
+}
+
+function toggleProblemDone(id, checked) {
+  practiceDone[id] = checked;
+  try { localStorage.setItem('electrolab_done_ch1', JSON.stringify(practiceDone)); } catch (e) {}
+  const card = document.getElementById(`pcard-${id}`);
+  if (card) card.classList.toggle('done', checked);
+  updatePracticeProgress();
+}
+
+function renderMathNode(el) {
+  if (window.renderMathInElement && el && !el.dataset.mathDone) {
+    renderMathInElement(el, {
+      delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]
+    });
+    el.dataset.mathDone = '1';
+  }
+}
+
+function toggleSolution(id, btn) {
+  const box = document.getElementById(`psol-${id}`);
+  if (!box) return;
+  const isOpen = box.classList.toggle('open');
+  btn.textContent = isOpen ? '🙈 Ẩn lời giải' : '👁 Xem lời giải';
+  if (isOpen) renderMathNode(box);
+}
+
+function toggleAllSolutions(open) {
+  document.querySelectorAll('#problemList .problem-card').forEach(card => {
+    const id = card.id.replace('pcard-', '');
+    const box = document.getElementById(`psol-${id}`);
+    const btn = card.querySelector('.btn-sol');
+    if (box && btn) {
+      box.classList.toggle('open', open);
+      btn.textContent = open ? '🙈 Ẩn lời giải' : '👁 Xem lời giải';
+      if (open) renderMathNode(box);
+    }
+  });
+}
+
+function renderPracticeList() {
+  const listEl = document.getElementById('problemList');
+  if (!listEl) return;
+  const kw = (document.getElementById('practiceSearch')?.value || '').trim().toLowerCase();
+
+  const filtered = practiceProblems.filter(p => {
+    const matchG = practiceGroupFilter === 'all' || p.g === practiceGroupFilter;
+    const matchK = !kw || (`câu ${p.id}`).includes(kw) || String(p.id) === kw || p.q.toLowerCase().includes(kw) || practiceGroupNames[p.g].toLowerCase().includes(kw);
+    return matchG && matchK;
+  });
+
+  if (!filtered.length) {
+    listEl.innerHTML = `<div class="problem-card" style="text-align:center; color:#94a3b8;">Không tìm thấy bài tập phù hợp với từ khóa "<strong>${kw}</strong>".</div>`;
+    return;
+  }
+
+  listEl.innerHTML = filtered.map(p => {
+    const isDone = !!practiceDone[p.id];
+    return `
+      <div class="problem-card ${isDone ? 'done' : ''}" id="pcard-${p.id}">
+        <div class="problem-head">
+          <span class="problem-badge">Câu ${p.id}</span>
+          <span style="font-size:11.5px; color:#94a3b8;">${practiceGroupNames[p.g]}</span>
+        </div>
+        <div class="problem-body">${p.q}</div>
+        <div class="problem-actions">
+          <button class="btn-sol" onclick="toggleSolution(${p.id}, this)">👁 Xem lời giải</button>
+          <label class="done-label">
+            <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleProblemDone(${p.id}, this.checked)" />
+            Đánh dấu đã làm
+          </label>
+        </div>
+        <div class="solution-box" id="psol-${p.id}"><strong>Cách giải:</strong><br>${p.s}</div>
+      </div>
+    `;
+  }).join('');
+
+  // Lazy-render KaTeX only for visible question statements; solutions render when opened
+  document.querySelectorAll('#problemList .problem-body').forEach(el => renderMathNode(el));
+  updatePracticeProgress();
+}
+
+/* ============================================================================
+   3. SIMULATION LAB & FIXED DRAGGABLE VOLTMETER PROBES
+============================================================================ */
+<!-- ... existing code ... -->
